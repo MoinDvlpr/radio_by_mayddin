@@ -13,8 +13,7 @@ export default function Page() {
 
     const CONFIG = {
       mirrors: ['de1.api.radio-browser.info','de2.api.radio-browser.info','at1.api.radio-browser.info','nl1.api.radio-browser.info'],
-      pageSize: 1000,
-      maxPages: 60,
+      topClickCount: 500,
       maxRetries: 3,
       globeMaxPoints: 4000
     };
@@ -54,7 +53,8 @@ export default function Page() {
       return Math.min(max, Math.max(min, n));
     }
 
-    const pointsMap = new Map();
+    const pointsMap = new Map(); // for globe points
+    const stationsMap = new Map(); // for all catalog stations
     let io = null;
     let globe = null;
     let paletteSel = 0;
@@ -116,38 +116,31 @@ export default function Page() {
       return String(s).replace(/["\\]/g, '\\$&');
     }
 
-    function fetchPage(offset, limit) {
-      return (async () => {
-        let lastErr = null;
-        for (let attempt = 0; attempt < CONFIG.maxRetries; attempt++) {
-          const host = CONFIG.mirrors[(attempt + Math.floor(offset / limit)) % CONFIG.mirrors.length];
-          try {
-            const url = `https://${host}/json/stations/search?offset=${offset}&limit=${limit}&hidebroken=true&is_https=true&has_geo_info=true&order=clickcount&reverse=true`;
-            const res = await fetch(url, { headers: { 'Content-Type': 'application/json' } });
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            const data = await res.json();
-            if (!Array.isArray(data)) throw new Error('Unexpected payload shape');
-            return data;
-          } catch (err) {
-            lastErr = err;
-            await sleepMs(400 * (attempt + 1));
-          }
+    async function fetchStations() {
+      let lastErr = null;
+      for (let attempt = 0; attempt < CONFIG.maxRetries; attempt++) {
+        const host = CONFIG.mirrors[attempt % CONFIG.mirrors.length];
+        try {
+          const url = `https://${host}/json/stations/topclick/${CONFIG.topClickCount}`;
+          const res = await fetch(url, { headers: { 'User-Agent': 'RadioGlobal/1.0' } });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          if (!Array.isArray(data)) throw new Error('Unexpected payload shape');
+          return data;
+        } catch (err) {
+          lastErr = err;
+          await sleepMs(400 * (attempt + 1));
         }
-        console.warn('Failed to fetch page at offset', offset, lastErr);
-        return null;
-      })();
+      }
+      console.warn('Failed to fetch stations:', lastErr);
+      return null;
     }
 
     function isQualityStation(s) {
-      const url = (s.url_resolved || s.url || '').trim();
-      if (!/^https:\/\//i.test(url)) return false;
-      const codec = (s.codec || '').trim().toUpperCase();
-      if (!codec || !KNOWN_CODECS.has(codec)) return false;
-      const lat = Number(s.geo_lat), lng = Number(s.geo_long);
-      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return false;
-      if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return false;
-      if (Math.abs(lat) < 0.001 && Math.abs(lng) < 0.001) return false;
-      if (s.lastcheckok !== 1 && s.lastcheckok !== undefined) return false;
+      const url = (s.url_resolved || '').trim();
+      if (!url) return false;
+      if (!(s.name && s.name.trim().length > 0)) return false;
+      if ((s.codec || '').toUpperCase() === 'UNKNOWN') return false;
       if (!s.stationuuid) return false;
       return true;
     }
@@ -155,6 +148,11 @@ export default function Page() {
     function normalize(s) {
       const tags = (s.tags || '').split(',').map(t => t.trim()).filter(Boolean);
       const genre = tags[0] ? tags[0].replace(/\b\w/g, c => c.toUpperCase()) : 'General';
+      const lat = Number(s.geo_lat);
+      const lng = Number(s.geo_long);
+      const hasGeo = Number.isFinite(lat) && Number.isFinite(lng)
+        && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180
+        && !(Math.abs(lat) < 0.001 && Math.abs(lng) < 0.001);
       return {
         uuid: s.stationuuid,
         name: (s.name && s.name.trim()) || 'Untitled Station',
@@ -166,8 +164,9 @@ export default function Page() {
         url: s.url_resolved || s.url,
         codec: (s.codec || '').toUpperCase(),
         bitrate: s.bitrate || 0,
-        lat: Number(s.geo_lat),
-        lng: Number(s.geo_long),
+        lat: hasGeo ? lat : null,
+        lng: hasGeo ? lng : null,
+        hasGeo,
         votes: s.votes || 0,
         clickcount: s.clickcount || 0,
         language: s.language || ''
@@ -175,48 +174,34 @@ export default function Page() {
     }
 
     const seenUuids = new Set();
-    function ingestPage(rawArr) {
-      let added = 0;
+    function ingestStations(rawArr) {
       rawArr.forEach(raw => {
         if (!isQualityStation(raw)) return;
         if (seenUuids.has(raw.stationuuid)) return;
         seenUuids.add(raw.stationuuid);
         const s = normalize(raw);
         state.allStations.push(s);
-        if (!pointsMap.has(s.uuid)) pointsMap.set(s.uuid, { uuid: s.uuid, lat: s.lat, lng: s.lng, station: s });
-        added++;
+        stationsMap.set(s.uuid, s);
+        if (s.hasGeo && !pointsMap.has(s.uuid)) {
+          pointsMap.set(s.uuid, { uuid: s.uuid, lat: s.lat, lng: s.lng, station: s });
+        }
       });
-      return added;
     }
 
     async function loadAllStations() {
-      let offset = 0, page = 0, hadFailure = false;
-      while (page < CONFIG.maxPages) {
-        const batch = await fetchPage(offset, CONFIG.pageSize);
-        if (batch === null) { hadFailure = true; break; }
-        if (batch.length === 0) break;
-        ingestPage(batch);
-
-        if (page === 0) {
-          state.loading = false;
-          initGlobeIfNeeded();
-          renderFacets();
-          applyFilters();
-          if (state.filtered.length) {
-            selectStation(state.filtered[0].uuid, { skipFocus: false, autoplay: false });
-          }
-        } else {
-          renderFacets();
-          applyFilters();
-        }
-        updateLoadProgress(false, hadFailure);
-
-        offset += batch.length;
-        page++;
-        if (batch.length < CONFIG.pageSize) break;
-        await sleepMs(40);
+      const batch = await fetchStations();
+      const hadFailure = batch === null;
+      if (!hadFailure && batch.length > 0) {
+        ingestStations(batch);
       }
+      state.loading = false;
       state.loadedAll = true;
+      initGlobeIfNeeded();
+      renderFacets();
+      applyFilters();
+      if (state.filtered.length) {
+        selectStation(state.filtered[0].uuid, { skipFocus: false, autoplay: false });
+      }
       updateLoadProgress(true, hadFailure);
     }
 
@@ -225,20 +210,20 @@ export default function Page() {
         if (hadFailure) {
           loadProgress.style.display = 'flex';
           loadProgress.classList.remove('done');
-          loadProgressText.textContent = `Loaded ${state.allStations.length} stations (network hiccup stopped further loading)`;
+          loadProgressText.textContent = `Failed to load stations — check your connection`;
           loadProgress.querySelector('.mini-spin').style.display = 'none';
         } else {
           loadProgress.classList.add('done');
-          loadProgressText.textContent = `All ${state.allStations.length} stations loaded`;
+          loadProgressText.textContent = `${state.allStations.length} stations loaded`;
           loadProgress.querySelector('.mini-spin').style.display = 'none';
           setTimeout(() => { loadProgress.style.display = 'none'; }, 3000);
         }
       } else {
         loadProgress.style.display = 'flex';
         loadProgress.querySelector('.mini-spin').style.display = 'inline-block';
-        loadProgressText.textContent = `Loading full catalog… ${state.allStations.length} stations so far`;
+        loadProgressText.textContent = `Loading stations…`;
       }
-      totalLine.textContent = state.loadedAll ? `(catalog: ${state.allStations.length})` : '';
+      totalLine.textContent = state.loadedAll ? `(top ${CONFIG.topClickCount} by popularity)` : '';
     }
 
     function matches(station, f) {
@@ -277,8 +262,8 @@ export default function Page() {
     function updateHeaderCounts() {
       const n = state.filtered.length;
       countNum.textContent = n;
-      const activeStation = state.selectedUuid && pointsMap.get(state.selectedUuid);
-      document.title = `(${n}) Global Radio${activeStation ? ' — ' + activeStation.station.name : ''}`;
+      const activeStation = state.selectedUuid && (stationsMap.get(state.selectedUuid) || state.allStations.find(st => st.uuid === state.selectedUuid));
+      document.title = `(${n}) Global Radio${activeStation ? ' — ' + activeStation.name : ''}`;
       globeCountEl.textContent = Math.min(n, CONFIG.globeMaxPoints);
       favCount.textContent = state.favorites.size;
     }
@@ -392,10 +377,31 @@ export default function Page() {
       if (state.filters.favoritesOnly) applyFilters();
     }
 
+    let resumeRotationTimer = null;
     const GLOBE_TEXTURES = {
-      light: { globe: 'https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg', bg: null, atmosphere: '#6fb1ff' },
-      dark: { globe: 'https://unpkg.com/three-globe/example/img/earth-night.jpg', bg: 'https://unpkg.com/three-globe/example/img/night-sky.png', atmosphere: '#3fd0ff' }
+      light: {
+        globe: 'https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg',
+        bg: null,
+        atmosphere: '#6fb1ff',
+        atmosphereAltitude: 0.2
+      },
+      dark: {
+        globe: 'https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg',
+        bg: null,
+        atmosphere: '#00e5ff',
+        atmosphereAltitude: 0.28
+      }
     };
+
+    function scheduleResumeRotation() {
+      if (resumeRotationTimer) clearTimeout(resumeRotationTimer);
+      resumeRotationTimer = setTimeout(() => {
+        if (globe) {
+          const ctrl = globe.controls();
+          if (ctrl) ctrl.autoRotate = true;
+        }
+      }, 1200);
+    }
 
     function initGlobeIfNeeded() {
       if (globe) return;
@@ -406,15 +412,29 @@ export default function Page() {
         .bumpImageUrl('https://unpkg.com/three-globe/example/img/earth-topology.png')
         .showAtmosphere(true)
         .atmosphereColor(t.atmosphere)
-        .atmosphereAltitude(0.2)
+        .atmosphereAltitude(t.atmosphereAltitude || 0.25)
         .showGraticules(false)
+        // Animated ripple rings for active/playing station
+        .ringsData([])
+        .ringLat(d => d.lat)
+        .ringLng(d => d.lng)
+        .ringAltitude(0.018)
+        .ringColor(() => (t) => {
+          const isPlaying = !audioEl.paused;
+          const alpha = Math.max(0, (1 - t) * (isPlaying ? 0.95 : 0.72));
+          return `rgba(0, 243, 255, ${alpha})`;
+        })
+        .ringMaxRadius(5.5)
+        .ringPropagationSpeed(3.6)
+        .ringRepeatPeriod(750)
+        // Neon point markers
         .pointsData([])
         .pointLat('lat')
         .pointLng('lng')
         .pointColor(pointColor)
-        .pointAltitude(d => d.uuid === state.selectedUuid ? 0.035 : 0.012)
-        .pointRadius(d => d.uuid === state.selectedUuid ? 0.55 : 0.28)
-        .pointResolution(8)
+        .pointAltitude(d => d.uuid === state.selectedUuid ? 0.04 : (state.favorites.has(d.uuid) ? 0.02 : 0.014))
+        .pointRadius(d => d.uuid === state.selectedUuid ? 0.62 : (state.favorites.has(d.uuid) ? 0.38 : 0.32))
+        .pointResolution(16)
         .pointsMerge(false)
         .pointLabel(pointTooltip)
         .onPointClick(d => selectStation(d.uuid, { fromGlobe: true }))
@@ -425,14 +445,24 @@ export default function Page() {
 
       const controls = globe.controls();
       controls.autoRotate = true;
-      controls.autoRotateSpeed = 0.35;
+      controls.autoRotateSpeed = 0.5;
       controls.enableDamping = true;
-      globe.renderer().domElement.addEventListener('pointerdown', () => { controls.autoRotate = false; });
+      controls.dampingFactor = 0.05;
+
+      const domEl = globe.renderer().domElement;
+      domEl.addEventListener('pointerdown', () => {
+        if (resumeRotationTimer) clearTimeout(resumeRotationTimer);
+      });
+      domEl.addEventListener('pointerup', scheduleResumeRotation);
+      domEl.addEventListener('pointercancel', scheduleResumeRotation);
+      domEl.addEventListener('wheel', scheduleResumeRotation, { passive: true });
 
       const resize = () => {
         const el = document.querySelector('.panel-right');
-        globe.width(el.clientWidth);
-        globe.height(el.clientHeight);
+        if (el && globe) {
+          globe.width(el.clientWidth);
+          globe.height(el.clientHeight);
+        }
       };
       window.addEventListener('resize', resize);
       resize();
@@ -441,14 +471,18 @@ export default function Page() {
     function setGlobeTheme(theme) {
       if (!globe) return;
       const t = GLOBE_TEXTURES[theme] || GLOBE_TEXTURES.light;
-      globe.globeImageUrl(t.globe).atmosphereColor(t.atmosphere);
+      globe.globeImageUrl(t.globe)
+        .atmosphereColor(t.atmosphere)
+        .atmosphereAltitude(t.atmosphereAltitude || 0.25);
       globe.backgroundImageUrl(t.bg || '');
+      refreshGlobeStyles();
+      updateGlobeRings();
     }
 
     function pointColor(d) {
       if (d.uuid === state.selectedUuid) return '#ffffff';
-      if (state.favorites.has(d.uuid)) return '#f5a623';
-      return '#3fd0ff';
+      if (state.favorites.has(d.uuid)) return '#ffb703';
+      return '#00f3ff';
     }
 
     function pointTooltip(d) {
@@ -466,24 +500,33 @@ export default function Page() {
       globe.pointsData(pts);
     }
 
+    function updateGlobeRings() {
+      if (!globe) return;
+      const activeStation = state.selectedUuid ? (stationsMap.get(state.selectedUuid) || state.allStations.find(st => st.uuid === state.selectedUuid)) : null;
+      if (activeStation && activeStation.hasGeo) {
+        globe.ringsData([activeStation]);
+      } else {
+        globe.ringsData([]);
+      }
+    }
+
     function refreshGlobeStyles() {
       if (!globe) return;
       globe.pointColor(pointColor)
-        .pointAltitude(d => d.uuid === state.selectedUuid ? 0.035 : 0.012)
-        .pointRadius(d => d.uuid === state.selectedUuid ? 0.55 : 0.28);
+        .pointAltitude(d => d.uuid === state.selectedUuid ? 0.04 : (state.favorites.has(d.uuid) ? 0.02 : 0.014))
+        .pointRadius(d => d.uuid === state.selectedUuid ? 0.62 : (state.favorites.has(d.uuid) ? 0.38 : 0.32));
     }
 
     function focusGlobeOn(station) {
-      if (!globe) return;
-      globe.controls().autoRotate = false;
-      globe.pointOfView({ lat: station.lat, lng: station.lng, altitude: 1.6 }, 1200);
+      if (!globe || !station || station.lat == null || station.lng == null) return;
+      globe.pointOfView({ lat: station.lat, lng: station.lng, altitude: 1.65 }, 1100);
+      scheduleResumeRotation();
     }
 
     function selectStation(uuid, opts) {
       opts = opts || {};
-      const pt = pointsMap.get(uuid);
-      if (!pt) return;
-      const s = pt.station;
+      const s = stationsMap.get(uuid) || state.allStations.find(st => st.uuid === uuid);
+      if (!s) return;
       state.selectedUuid = uuid;
 
       npLogo.src = s.favicon || FALLBACK_LOGO;
@@ -507,7 +550,8 @@ export default function Page() {
       highlightActiveCard(uuid);
       refreshGlobeStyles();
       updateGlobePoints();
-      if (!opts.skipFocus) focusGlobeOn(s);
+      updateGlobeRings();
+      if (!opts.skipFocus && s.hasGeo) focusGlobeOn(s);
       updateHeaderCounts();
     }
 
@@ -546,7 +590,7 @@ export default function Page() {
 
     playBtn.onclick = async () => {
       if (!state.selectedUuid) return;
-      const station = pointsMap.get(state.selectedUuid)?.station;
+      const station = stationsMap.get(state.selectedUuid) || state.allStations.find(st => st.uuid === state.selectedUuid);
       if (!station || !station.url) {
         setStatus('error', 'No stream URL available');
         return;
@@ -805,9 +849,9 @@ export default function Page() {
           <div className="globe-overlay-top">
             <div className="globe-stat"><b id="globeCount">0</b> live on globe</div>
             <div className="globe-stat globe-legend">
-              <div className="legend-item"><span className="legend-dot" style={{ background: '#3fd0ff' }}></span>Station</div>
-              <div className="legend-item"><span className="legend-dot" style={{ background: '#f5a623' }}></span>Favorite</div>
-              <div className="legend-item"><span className="legend-dot" style={{ background: '#ffffff' }}></span>Now Playing</div>
+              <div className="legend-item"><span className="legend-dot station"></span>Station</div>
+              <div className="legend-item"><span className="legend-dot fav"></span>Favorite</div>
+              <div className="legend-item"><span className="legend-dot active"></span>Now Playing</div>
             </div>
           </div>
           <div className="globe-hint">Drag to rotate · scroll to zoom · click a marker to play</div>

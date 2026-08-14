@@ -17,7 +17,7 @@
   --shadow:0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.06);
   --topbar-h:auto;
   --player-h:78px;
-  --globe-bg:radial-gradient(circle at 50% 38%, #eef4ff 0%, #dce8fb 55%, #cfe0f7 100%);
+  --globe-bg:radial-gradient(circle at 50% 45%, #eef4ff 0%, #dce8fb 55%, #cfe0f7 100%);
   --overlay-bg:rgba(255,255,255,.65);
   --overlay-fg:#0a0a0a;
   --overlay-border:rgba(10,10,20,.08);
@@ -35,14 +35,14 @@ html[data-theme="dark"]{
   --muted-2:#6b6f7a;
   --border:#23262d;
   --border-2:#1b1d23;
-  --accent:#4b9dff;
-  --accent-soft:rgba(75,157,255,.15);
+  --accent:#00f3ff;
+  --accent-soft:rgba(0,243,255,.15);
   --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 30px rgba(0,0,0,.45);
-  --globe-bg:radial-gradient(circle at 50% 40%, #12141c 0%, #08090c 65%, #060709 100%);
-  --overlay-bg:rgba(20,21,26,.55);
-  --overlay-fg:#f2f3f5;
-  --overlay-border:rgba(255,255,255,.08);
-  --overlay-muted:#a3a6b0;
+  --globe-bg:radial-gradient(circle at 50% 50%, #0d2f78 0%, #081d52 35%, #040e2a 70%, #020716 100%);
+  --overlay-bg:rgba(7,16,38,.72);
+  --overlay-fg:#f0f8ff;
+  --overlay-border:rgba(0,229,255,.22);
+  --overlay-muted:#8ec5fc;
   --scrollbar:#2a2d34;
 }
 *{box-sizing:border-box;}
@@ -209,7 +209,27 @@ html[data-theme="dark"] .toggle-btn.active .badge-count{ background:rgba(229,72,
 .load-more-hint{ grid-column:1/-1; text-align:center; padding:10px; font-size:11.5px; color:var(--muted-2); }
 
 .panel-right{ flex:1; min-width:0; position:relative; background:var(--globe-bg); overflow:hidden; transition:background .3s ease; }
-#globeViz{ position:absolute; inset:0; cursor:grab; }
+.panel-right::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(72vmin, 540px);
+  height: min(72vmin, 540px);
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(0, 229, 255, 0.32) 0%, rgba(13, 71, 161, 0.22) 42%, rgba(2, 6, 23, 0) 72%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+  filter: blur(28px);
+  opacity: 0.85;
+  transition: opacity .3s ease;
+}
+html[data-theme="light"] .panel-right::before {
+  opacity: 0.2;
+  background: radial-gradient(circle, rgba(75, 157, 255, 0.25) 0%, rgba(200, 225, 255, 0) 65%);
+}
+#globeViz{ position:absolute; inset:0; cursor:grab; z-index:2; }
 #globeViz:active{ cursor:grabbing; }
 
 .globe-overlay-top{
@@ -217,18 +237,22 @@ html[data-theme="dark"] .toggle-btn.active .badge-count{ background:rgba(229,72,
   pointer-events:none; z-index:5; gap:10px; flex-wrap:wrap;
 }
 .globe-stat{
-  background:var(--overlay-bg); backdrop-filter:blur(8px); border:1px solid var(--overlay-border);
-  color:var(--overlay-fg); padding:8px 12px; border-radius:10px; font-size:11.5px; pointer-events:auto;
+  background:var(--overlay-bg); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border:1px solid var(--overlay-border);
+  color:var(--overlay-fg); padding:8px 14px; border-radius:10px; font-size:11.5px; pointer-events:auto; box-shadow:0 4px 20px rgba(0,0,0,0.25);
 }
 .globe-stat b{ font-weight:700; font-size:13px; display:block; }
 .globe-legend{ display:flex; gap:14px; align-items:center; }
-.legend-item{ display:flex; align-items:center; gap:5px; font-size:11px; color:var(--overlay-muted); }
-.legend-dot{ width:8px; height:8px; border-radius:50%; flex:0 0 auto; }
+.legend-item{ display:flex; align-items:center; gap:6px; font-size:11px; font-weight:500; color:var(--overlay-muted); }
+.legend-dot{ width:9px; height:9px; border-radius:50%; flex:0 0 auto; }
+.legend-dot.station{ background:#00f3ff; box-shadow:0 0 8px #00f3ff, 0 0 14px rgba(0,243,255,.65); }
+.legend-dot.fav{ background:#ffb703; box-shadow:0 0 8px #ffb703, 0 0 14px rgba(255,183,3,.65); }
+.legend-dot.active{ background:#ffffff; box-shadow:0 0 8px #ffffff, 0 0 16px #00f3ff; animation:pulse-legend-dot 1.3s infinite ease-in-out; }
+@keyframes pulse-legend-dot{ 0%,100%{transform:scale(1); opacity:1;} 50%{transform:scale(1.35); opacity:.85;} }
 
 .globe-hint{
   position:absolute; bottom:16px; left:16px; color:var(--overlay-muted); font-size:11px; z-index:5;
-  background:var(--overlay-bg); border:1px solid var(--overlay-border); padding:6px 10px; border-radius:8px;
-  backdrop-filter:blur(8px);
+  background:var(--overlay-bg); border:1px solid var(--overlay-border); padding:6px 12px; border-radius:8px;
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); box-shadow:0 4px 16px rgba(0,0,0,0.2);
 }
 
 .g-tooltip{

@@ -1,732 +1,1534 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
+
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Global Radio — 0 stations</title>
-<meta name="description" content="A minimal 3D globe radio player streaming the world's radio stations." />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Global Radio — 0 stations</title>
+  <meta name="description" content="A minimal 3D globe radio player streaming the world's radio stations." />
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-<script src="https://unpkg.com/globe.gl"></script>
+  <script src="https://unpkg.com/globe.gl"></script>
 
-<style>
-  :root{
-    --bg:#ffffff;
-    --panel:#ffffff;
-    --card-bg:#ffffff;
-    --input-bg:#fafafa;
-    --hover-bg:#f4f4f5;
-    --fg:#0a0a0a;
-    --muted:#6b7280;
-    --muted-2:#9ca3af;
-    --border:#eaeaea;
-    --border-2:#f0f0f0;
-    --accent:#0070f3;
-    --accent-soft:#eaf3ff;
-    --danger:#e5484d;
-    --radius:10px;
-    --radius-sm:6px;
-    --shadow:0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.06);
-    --topbar-h:auto;
-    --player-h:78px;
-    --globe-bg:radial-gradient(circle at 50% 38%, #eef4ff 0%, #dce8fb 55%, #cfe0f7 100%);
-    --overlay-bg:rgba(255,255,255,.65);
-    --overlay-fg:#0a0a0a;
-    --overlay-border:rgba(10,10,20,.08);
-    --overlay-muted:#5b5d66;
-    --scrollbar:#e2e2e2;
-  }
-  html[data-theme="dark"]{
-    --bg:#0a0b0d;
-    --panel:#0e1013;
-    --card-bg:#131519;
-    --input-bg:#16181d;
-    --hover-bg:#1b1e24;
-    --fg:#f2f3f5;
-    --muted:#9599a3;
-    --muted-2:#6b6f7a;
-    --border:#23262d;
-    --border-2:#1b1d23;
-    --accent:#4b9dff;
-    --accent-soft:rgba(75,157,255,.15);
-    --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 30px rgba(0,0,0,.45);
-    --globe-bg:radial-gradient(circle at 50% 40%, #12141c 0%, #08090c 65%, #060709 100%);
-    --overlay-bg:rgba(20,21,26,.55);
-    --overlay-fg:#f2f3f5;
-    --overlay-border:rgba(255,255,255,.08);
-    --overlay-muted:#a3a6b0;
-    --scrollbar:#2a2d34;
-  }
-  *{box-sizing:border-box;}
-  html,body{height:100%;}
-  body{
-    margin:0;
-    font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
-    background:var(--bg);
-    color:var(--fg);
-    -webkit-font-smoothing:antialiased;
-    overflow:hidden;
-    transition:background .2s ease, color .2s ease;
-  }
-  button, select, input{ font-family:inherit; }
-  ::-webkit-scrollbar{ width:8px; height:8px; }
-  ::-webkit-scrollbar-thumb{ background:var(--scrollbar); border-radius:8px; }
+  <style>
+    :root {
+      --bg: #ffffff;
+      --panel: #ffffff;
+      --card-bg: #ffffff;
+      --input-bg: #fafafa;
+      --hover-bg: #f4f4f5;
+      --fg: #0a0a0a;
+      --muted: #6b7280;
+      --muted-2: #9ca3af;
+      --border: #eaeaea;
+      --border-2: #f0f0f0;
+      --accent: #0070f3;
+      --accent-soft: #eaf3ff;
+      --danger: #e5484d;
+      --radius: 10px;
+      --radius-sm: 6px;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 8px 24px rgba(0, 0, 0, .06);
+      --topbar-h: auto;
+      --player-h: 78px;
+      --globe-bg: radial-gradient(circle at 50% 45%, #eef4ff 0%, #dce8fb 55%, #cfe0f7 100%);
+      --overlay-bg: rgba(255, 255, 255, .65);
+      --overlay-fg: #0a0a0a;
+      --overlay-border: rgba(10, 10, 20, .08);
+      --overlay-muted: #5b5d66;
+      --scrollbar: #e2e2e2;
+    }
 
-  #app{ height:100vh; display:flex; flex-direction:column; }
+    html[data-theme="dark"] {
+      --bg: #0a0b0d;
+      --panel: #0e1013;
+      --card-bg: #131519;
+      --input-bg: #16181d;
+      --hover-bg: #1b1e24;
+      --fg: #f2f3f5;
+      --muted: #9599a3;
+      --muted-2: #6b6f7a;
+      --border: #23262d;
+      --border-2: #1b1d23;
+      --accent: #00f3ff;
+      --accent-soft: rgba(0, 243, 255, .15);
+      --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 30px rgba(0, 0, 0, .45);
+      --globe-bg: radial-gradient(circle at 50% 50%, #0d2f78 0%, #081d52 35%, #040e2a 70%, #020716 100%);
+      --overlay-bg: rgba(7, 16, 38, 0.72);
+      --overlay-fg: #f0f8ff;
+      --overlay-border: rgba(0, 229, 255, 0.22);
+      --overlay-muted: #8ec5fc;
+      --scrollbar: #2a2d34;
+    }
 
-  /* ---------- TOPBAR ---------- */
-  .topbar{
-    flex:0 0 auto;
-    display:flex; align-items:center; gap:12px; flex-wrap:wrap;
-    padding:10px 18px; border-bottom:1px solid var(--border);
-    background:var(--panel); z-index:20;
-  }
-  .brand{ display:flex; align-items:center; gap:8px; font-weight:700; font-size:14.5px; letter-spacing:-.01em; white-space:nowrap; }
-  .brand .dot{ width:9px; height:9px; border-radius:50%; background:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }
-  .brand small{ color:var(--muted-2); font-weight:500; }
+    * {
+      box-sizing: border-box;
+    }
 
-  .search-box{ position:relative; flex:1 1 260px; max-width:420px; }
-  .search-box input{
-    width:100%; height:34px; border:1px solid var(--border); border-radius:8px;
-    padding:0 34px 0 32px; font-size:13px; background:var(--input-bg); color:var(--fg);
-    outline:none; transition:border-color .15s, background .15s;
-  }
-  .search-box input:focus{ border-color:#8bb8ff; }
-  .search-box svg.icon-search{ position:absolute; left:10px; top:50%; transform:translateY(-50%); width:14px; height:14px; color:var(--muted-2); pointer-events:none; }
-  .kbd-hint{
-    position:absolute; right:6px; top:50%; transform:translateY(-50%);
-    font-size:10.5px; color:var(--muted-2); background:var(--card-bg); border:1px solid var(--border);
-    padding:1px 5px; border-radius:5px; pointer-events:none;
-  }
+    html,
+    body {
+      height: 100%;
+    }
 
-  .filters-row{ display:flex; align-items:center; gap:8px; margin-left:auto; flex-wrap:wrap; }
-  .select-wrap{ position:relative; }
-  select.filter-select{
-    appearance:none; -webkit-appearance:none;
-    border:1px solid var(--border); background:var(--card-bg); color:var(--fg);
-    font-size:12.5px; font-weight:500; padding:7px 26px 7px 10px; border-radius:8px;
-    cursor:pointer; max-width:160px; outline:none; transition:border-color .15s;
-  }
-  select.filter-select:hover{ border-color:#ccc; }
-  .select-wrap::after{
-    content:''; position:absolute; right:9px; top:50%; width:7px; height:7px;
-    border-right:1.5px solid var(--muted-2); border-bottom:1.5px solid var(--muted-2);
-    transform:translateY(-65%) rotate(45deg); pointer-events:none;
-  }
-  .toggle-btn{
-    display:flex; align-items:center; gap:5px; border:1px solid var(--border); background:var(--card-bg);
-    color:var(--fg); font-size:12.5px; font-weight:500; padding:7px 11px; border-radius:8px;
-    cursor:pointer; transition:.15s;
-  }
-  .toggle-btn svg{ width:13px; height:13px; }
-  .toggle-btn:hover{ border-color:#ccc; }
-  .toggle-btn.active{ background:#fff5f5; border-color:#ffd2d4; color:#d0393e; }
-  .toggle-btn.active svg{ fill:#d0393e; }
-  html[data-theme="dark"] .toggle-btn.active{ background:rgba(229,72,77,.12); border-color:rgba(229,72,77,.4); color:#ff7377; }
-  .badge-count{
-    background:var(--hover-bg); color:var(--muted); font-size:10.5px; font-weight:600;
-    padding:1px 6px; border-radius:10px;
-  }
-  .toggle-btn.active .badge-count{ background:#ffe1e2; color:#c02b30;}
-  html[data-theme="dark"] .toggle-btn.active .badge-count{ background:rgba(229,72,77,.2); color:#ff9a9d; }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+      transition: background .2s ease, color .2s ease;
+    }
 
-  .icon-btn{
-    display:flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:8px;
-    border:1px solid var(--border); background:var(--card-bg); cursor:pointer; color:var(--fg); flex:0 0 auto;
-  }
-  .icon-btn svg{ width:15px; height:15px; }
-  .icon-btn:hover{ border-color:#ccc; }
+    button,
+    select,
+    input {
+      font-family: inherit;
+    }
 
-  .sleep-wrap{ position:relative; }
-  #sleepMenu{
-    position:absolute; top:calc(100% + 6px); right:0; background:var(--card-bg); border:1px solid var(--border);
-    border-radius:10px; box-shadow:var(--shadow); padding:6px; display:none; z-index:50; min-width:150px;
-  }
-  #sleepMenu.open{ display:block; }
-  #sleepMenu button{
-    display:flex; width:100%; align-items:center; justify-content:space-between; background:none; border:none;
-    padding:7px 9px; font-size:12.5px; border-radius:6px; cursor:pointer; color:var(--fg); text-align:left;
-  }
-  #sleepMenu button:hover{ background:var(--hover-bg); }
-  #sleepMenu button.active{ color:var(--accent); font-weight:600; }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
 
-  /* ---------- LAYOUT ---------- */
-  .layout{ flex:1; min-height:0; display:flex; }
+    ::-webkit-scrollbar-thumb {
+      background: var(--scrollbar);
+      border-radius: 8px;
+    }
 
-  .panel-left{
-    flex:0 0 40%; max-width:40%; border-right:1px solid var(--border);
-    display:flex; flex-direction:column; min-height:0; background:var(--panel);
-  }
-  .panel-left-head{
-    padding:14px 16px 10px; flex:0 0 auto; border-bottom:1px solid var(--border-2);
-    display:flex; align-items:baseline; justify-content:space-between; gap:8px;
-  }
-  .panel-left-head h1{ font-size:13px; margin:0 0 2px; font-weight:700; }
-  .panel-left-head .count-line{ font-size:12px; color:var(--muted); }
-  .panel-left-head .count-line b{ color:var(--fg); font-weight:700; }
-  .clear-filters-link{ font-size:11.5px; color:var(--accent); cursor:pointer; font-weight:600; white-space:nowrap; }
-  .clear-filters-link:hover{ text-decoration:underline; }
+    #app {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
 
-  .load-progress{ font-size:11px; color:var(--muted-2); display:flex; align-items:center; gap:6px; padding:0 16px 8px; }
-  .load-progress .mini-spin{ width:11px; height:11px; border-radius:50%; border:2px solid var(--border); border-top-color:var(--accent); animation:spin .7s linear infinite; }
-  .load-progress.done{ color:#12b76a; }
+    /* ---------- TOPBAR ---------- */
+    .topbar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+      z-index: 20;
+    }
 
-  .cards-scroll{ flex:1; min-height:0; overflow-y:auto; padding:12px; }
-  .cards-grid{
-    display:grid; grid-template-columns:repeat(auto-fill, minmax(112px, 1fr)); gap:9px;
-  }
-  .station-card{
-    position:relative; border:1px solid var(--border); border-radius:10px; background:var(--card-bg);
-    padding:10px 9px 9px; cursor:pointer; transition:border-color .15s, box-shadow .15s;
-    display:flex; flex-direction:column; align-items:flex-start; gap:6px; min-width:0;
-  }
-  .station-card:hover{ border-color:#b9b9b9; box-shadow:0 2px 10px rgba(0,0,0,.06); }
-  .station-card.active{ border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }
-  .station-card .logo{
-    width:34px; height:34px; border-radius:8px; background:var(--hover-bg); object-fit:cover;
-    border:1px solid var(--border-2); flex:0 0 auto;
-  }
-  .station-card .s-name{
-    font-size:12px; font-weight:600; line-height:1.25; width:100%;
-    overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
-  }
-  .station-card .s-meta{ font-size:10.5px; color:var(--muted); width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .station-card .s-genre{
-    font-size:9.5px; font-weight:600; color:var(--accent); background:var(--accent-soft);
-    padding:2px 6px; border-radius:5px; text-transform:uppercase; letter-spacing:.03em;
-  }
-  .fav-btn{
-    position:absolute; top:7px; right:7px; width:22px; height:22px; border-radius:50%;
-    background:var(--overlay-bg); border:1px solid var(--overlay-border); display:flex; align-items:center; justify-content:center;
-    cursor:pointer; z-index:2;
-  }
-  .fav-btn svg{ width:11px; height:11px; fill:none; stroke:var(--muted-2); stroke-width:2; }
-  .fav-btn.is-fav svg{ fill:#f5a623; stroke:#f5a623; }
-  .playing-badge{ position:absolute; bottom:7px; right:7px; display:flex; align-items:center; gap:2px; }
-  .playing-badge .bar{ width:2px; background:var(--accent); border-radius:2px; animation:eq 0.8s ease-in-out infinite alternate; }
-  .playing-badge .bar:nth-child(2){ animation-delay:.15s; }
-  .playing-badge .bar:nth-child(3){ animation-delay:.3s; }
-  @keyframes eq{ from{ height:3px; } to{ height:10px; } }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 14.5px;
+      letter-spacing: -.01em;
+      white-space: nowrap;
+    }
 
-  .empty-state, .loading-state, .error-state{
-    padding:40px 20px; text-align:center; color:var(--muted); font-size:13px; grid-column:1/-1;
-  }
-  .spinner{
-    width:22px; height:22px; border-radius:50%; border:2.5px solid var(--border); border-top-color:var(--accent);
-    animation:spin .7s linear infinite; margin:0 auto 12px;
-  }
-  @keyframes spin{ to{ transform:rotate(360deg); } }
-  .retry-btn{
-    margin-top:10px; border:1px solid var(--border); background:var(--card-bg); color:var(--fg); padding:7px 14px; border-radius:8px;
-    font-size:12.5px; font-weight:600; cursor:pointer;
-  }
-  .sentinel{ height:1px; grid-column:1/-1; }
-  .load-more-hint{ grid-column:1/-1; text-align:center; padding:10px; font-size:11.5px; color:var(--muted-2); }
+    .brand .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
 
-  /* ---------- RIGHT PANEL / GLOBE ---------- */
-  .panel-right{ flex:1; min-width:0; position:relative; background:var(--globe-bg); overflow:hidden; transition:background .3s ease; }
-  #globeViz{ position:absolute; inset:0; cursor:grab; }
-  #globeViz:active{ cursor:grabbing; }
+    .brand small {
+      color: var(--muted-2);
+      font-weight: 500;
+    }
 
-  .globe-overlay-top{
-    position:absolute; top:16px; left:16px; right:16px; display:flex; justify-content:space-between; align-items:flex-start;
-    pointer-events:none; z-index:5; gap:10px; flex-wrap:wrap;
-  }
-  .globe-stat{
-    background:var(--overlay-bg); backdrop-filter:blur(8px); border:1px solid var(--overlay-border);
-    color:var(--overlay-fg); padding:8px 12px; border-radius:10px; font-size:11.5px; pointer-events:auto;
-  }
-  .globe-stat b{ font-weight:700; font-size:13px; display:block; }
-  .globe-legend{ display:flex; gap:14px; align-items:center; }
-  .legend-item{ display:flex; align-items:center; gap:5px; font-size:11px; color:var(--overlay-muted); }
-  .legend-dot{ width:8px; height:8px; border-radius:50%; flex:0 0 auto; }
+    .search-box {
+      position: relative;
+      flex: 1 1 260px;
+      max-width: 420px;
+    }
 
-  .globe-hint{
-    position:absolute; bottom:16px; left:16px; color:var(--overlay-muted); font-size:11px; z-index:5;
-    background:var(--overlay-bg); border:1px solid var(--overlay-border); padding:6px 10px; border-radius:8px;
-    backdrop-filter:blur(8px);
-  }
+    .search-box input {
+      width: 100%;
+      height: 34px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0 34px 0 32px;
+      font-size: 13px;
+      background: var(--input-bg);
+      color: var(--fg);
+      outline: none;
+      transition: border-color .15s, background .15s;
+    }
 
-  .g-tooltip{
-    font-family:'Inter',sans-serif; background:#fff; color:#0a0a0a; padding:8px 10px; border-radius:8px;
-    box-shadow:0 6px 20px rgba(0,0,0,.25); font-size:12px; max-width:200px; line-height:1.4;
-  }
-  .g-tooltip b{ display:block; font-size:12.5px; margin-bottom:1px; }
-  .g-tooltip span{ color:#767676; font-size:11px; }
+    .search-box input:focus {
+      border-color: #8bb8ff;
+    }
 
-  /* ---------- PLAYER ---------- */
-  .player{
-    height:var(--player-h); flex:0 0 auto; border-top:1px solid var(--border); background:var(--panel);
-    display:flex; align-items:center; gap:16px; padding:0 18px; z-index:20;
-  }
-  .player .np-logo{ width:44px; height:44px; border-radius:9px; background:var(--hover-bg); object-fit:cover; border:1px solid var(--border-2); flex:0 0 auto; }
-  .np-info{ min-width:0; width:190px; flex:0 0 auto; }
-  .np-info .np-name{ font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .np-info .np-sub{ font-size:11.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; gap:5px; }
-  .status-dot{ width:6px; height:6px; border-radius:50%; background:#ccc; flex:0 0 auto; }
-  .status-dot.live{ background:#12b76a; box-shadow:0 0 0 2px rgba(18,183,106,.18); }
-  .status-dot.loading{ background:#f5a623; animation:pulse 1s infinite; }
-  .status-dot.error{ background:var(--danger); }
-  @keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:.35;} }
+    .search-box svg.icon-search {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 14px;
+      height: 14px;
+      color: var(--muted-2);
+      pointer-events: none;
+    }
 
-  .play-btn{
-    width:38px; height:38px; border-radius:50%; background:var(--fg); border:none; color:var(--bg);
-    display:flex; align-items:center; justify-content:center; cursor:pointer; flex:0 0 auto; transition:transform .1s;
-  }
-  .play-btn:hover{ transform:scale(1.05); }
-  .play-btn svg{ width:14px; height:14px; }
-  .play-btn:disabled{ opacity:.35; cursor:not-allowed; }
+    .kbd-hint {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 10.5px;
+      color: var(--muted-2);
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 5px;
+      pointer-events: none;
+    }
 
-  .vol-wrap{ display:flex; align-items:center; gap:7px; width:120px; flex:0 0 auto; }
-  .vol-wrap svg{ width:15px; height:15px; color:var(--muted); flex:0 0 auto; }
-  input[type=range]{ -webkit-appearance:none; appearance:none; width:100%; height:3px; background:var(--border); border-radius:3px; outline:none; }
-  input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; width:12px; height:12px; border-radius:50%; background:var(--fg); cursor:pointer; margin-top:-4.5px; }
-  input[type=range]::-moz-range-thumb{ width:12px; height:12px; border-radius:50%; background:var(--fg); border:none; cursor:pointer; }
+    .filters-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+      flex-wrap: wrap;
+    }
 
-  .player-mid{ flex:1; min-width:0; display:flex; align-items:center; gap:14px; }
-  .player-right{ display:flex; align-items:center; gap:10px; margin-left:auto; }
-  .sleep-remain{ font-size:11.5px; color:var(--muted); font-variant-numeric:tabular-nums; }
-  .footer-copy{ font-size:11px; color:var(--muted); white-space:nowrap; }
+    .select-wrap {
+      position: relative;
+    }
 
-  /* ---------- COMMAND PALETTE ---------- */
-  .cmd-overlay{
-    position:fixed; inset:0; background:rgba(10,10,12,.5); backdrop-filter:blur(2px);
-    display:flex; align-items:flex-start; justify-content:center; padding-top:12vh; z-index:100;
-  }
-  .cmd-overlay.hidden{ display:none; }
-  .cmd-box{
-    width:560px; max-width:92vw; background:var(--card-bg); color:var(--fg); border-radius:12px; box-shadow:0 20px 60px rgba(0,0,0,.35);
-    overflow:hidden; display:flex; flex-direction:column; max-height:60vh; border:1px solid var(--border);
-  }
-  .cmd-input-row{ display:flex; align-items:center; gap:10px; padding:12px 14px; border-bottom:1px solid var(--border); flex:0 0 auto; }
-  .cmd-input-row svg{ width:16px; height:16px; color:var(--muted-2); flex:0 0 auto; }
-  #cmdInput{ border:none; outline:none; font-size:14.5px; flex:1; background:transparent; color:var(--fg); }
-  .cmd-esc{ font-size:10.5px; color:var(--muted-2); border:1px solid var(--border); padding:2px 6px; border-radius:5px; }
-  #cmdList{ overflow-y:auto; padding:6px; }
-  .cmd-item{ display:flex; align-items:center; gap:10px; padding:8px 9px; border-radius:8px; cursor:pointer; }
-  .cmd-item.sel, .cmd-item:hover{ background:var(--hover-bg); }
-  .cmd-item img{ width:26px; height:26px; border-radius:6px; object-fit:cover; background:var(--hover-bg); flex:0 0 auto; }
-  .cmd-item .ci-name{ font-size:12.5px; font-weight:600; }
-  .cmd-item .ci-sub{ font-size:11px; color:var(--muted); }
-  .cmd-empty{ padding:24px; text-align:center; color:var(--muted); font-size:12.5px; }
+    select.filter-select {
+      appearance: none;
+      -webkit-appearance: none;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: var(--fg);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 7px 26px 7px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      max-width: 160px;
+      outline: none;
+      transition: border-color .15s;
+    }
 
-  /* ---------- RESPONSIVE ---------- */
-  @media (max-width: 980px){
-    .layout{ flex-direction:column; }
-    .panel-left, .panel-right{ flex:1 1 50%; max-width:100%; }
-    .panel-left{ border-right:none; border-bottom:1px solid var(--border); }
-    .np-info{ width:120px; }
-  }
-  @media (max-width: 620px){
-    .player-mid{ display:none; }
-    .filters-row{ width:100%; justify-content:flex-start; margin-left:0; }
-    .search-box{ order:1; flex-basis:100%; max-width:none; }
-  }
-</style>
-</head>
-<body>
-<div id="app">
+    select.filter-select:hover {
+      border-color: #ccc;
+    }
 
-  <header class="topbar">
-    <div class="brand"><span class="dot"></span>Global Radio <small>/ live</small></div>
+    .select-wrap::after {
+      content: '';
+      position: absolute;
+      right: 9px;
+      top: 50%;
+      width: 7px;
+      height: 7px;
+      border-right: 1.5px solid var(--muted-2);
+      border-bottom: 1.5px solid var(--muted-2);
+      transform: translateY(-65%) rotate(45deg);
+      pointer-events: none;
+    }
 
-    <div class="search-box">
-      <svg class="icon-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-      <input id="searchInput" type="text" placeholder="Search stations, countries, genres…" autocomplete="off" />
-      <span class="kbd-hint" id="kbdHint">⌘K</span>
-    </div>
+    .toggle-btn {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: var(--fg);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 7px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: .15s;
+    }
 
-    <div class="filters-row">
-      <div class="select-wrap"><select id="countryFilter" class="filter-select"></select></div>
-      <div class="select-wrap"><select id="genreFilter" class="filter-select"></select></div>
-      <button class="toggle-btn" id="favToggle" title="Show favorites only">
-        <svg viewBox="0 0 24 24"><path d="M12 21s-6.7-4.35-9.3-8.1C.8 9.9 1.9 6 5.2 5c2-.6 3.9.2 4.8 1.8.9-1.6 2.8-2.4 4.8-1.8 3.3 1 4.4 4.9 2.5 7.9C18.7 16.65 12 21 12 21z"/></svg>
-        <span>Favorites</span><span class="badge-count" id="favCount">0</span>
-      </button>
-      <div class="sleep-wrap">
-        <button class="toggle-btn" id="sleepBtn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
-          <span id="sleepLabel">Sleep</span>
-        </button>
-        <div id="sleepMenu">
-          <button data-min="0">Off</button>
-          <button data-min="10">10 minutes</button>
-          <button data-min="20">20 minutes</button>
-          <button data-min="30">30 minutes</button>
-          <button data-min="45">45 minutes</button>
-          <button data-min="60">60 minutes</button>
-        </div>
-      </div>
-      <button class="icon-btn" id="themeToggle" title="Toggle light/dark theme">
-        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"></svg>
-      </button>
-    </div>
-  </header>
+    .toggle-btn svg {
+      width: 13px;
+      height: 13px;
+    }
 
-  <main class="layout">
-    <section class="panel-left">
-      <div class="panel-left-head">
-        <div>
-          <h1>All Stations</h1>
-          <div class="count-line"><b id="countNum">0</b> stations <span id="totalLine"></span></div>
-        </div>
-        <span class="clear-filters-link" id="clearFilters" style="display:none;">Clear filters</span>
-      </div>
-      <div class="load-progress" id="loadProgress" style="display:none;">
-        <span class="mini-spin"></span><span id="loadProgressText">Loading…</span>
-      </div>
-      <div class="cards-scroll" id="cardsScroll">
-        <div class="cards-grid" id="cardsGrid">
-          <div class="loading-state" id="loadingState">
-            <div class="spinner"></div>
-            Fetching stations from Radio Browser…
-          </div>
-        </div>
-      </div>
-    </section>
+    .toggle-btn:hover {
+      border-color: #ccc;
+    }
 
-    <section class="panel-right">
-      <div id="globeViz"></div>
-      <div class="globe-overlay-top">
-        <div class="globe-stat"><b id="globeCount">0</b> live on globe</div>
-        <div class="globe-stat globe-legend">
-          <div class="legend-item"><span class="legend-dot" style="background:#3fd0ff"></span>Station</div>
-          <div class="legend-item"><span class="legend-dot" style="background:#f5a623"></span>Favorite</div>
-          <div class="legend-item"><span class="legend-dot" style="background:#ffffff"></span>Now Playing</div>
-        </div>
-      </div>
-      <div class="globe-hint">Drag to rotate · scroll to zoom · click a marker to play</div>
-    </section>
-  </main>
+    .toggle-btn.active {
+      background: #fff5f5;
+      border-color: #ffd2d4;
+      color: #d0393e;
+    }
 
-  <footer class="player">
-    <img id="npLogo" class="np-logo" src="" alt="" />
-    <div class="np-info">
-      <div class="np-name" id="npName">No station selected</div>
-      <div class="np-sub"><span class="status-dot" id="npStatusDot"></span><span id="npSub">Pick a station to start</span></div>
-    </div>
-    <button class="play-btn" id="playBtn" disabled>
-      <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-    </button>
-    <div class="player-mid">
-      <div class="vol-wrap">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
-        <input type="range" id="volumeSlider" min="0" max="100" value="70">
-      </div>
-    </div>
-    <div class="player-right">
-      <span class="sleep-remain" id="sleepRemain"></span>
-      <span class="footer-copy">© 2026 Mayuddin Rathod</span>
-    </div>
-  </footer>
-</div>
+    .toggle-btn.active svg {
+      fill: #d0393e;
+    }
 
-<audio id="audioEl" preload="none" crossorigin="anonymous"></audio>
+    html[data-theme="dark"] .toggle-btn.active {
+      background: rgba(229, 72, 77, .12);
+      border-color: rgba(229, 72, 77, .4);
+      color: #ff7377;
+    }
 
-<div class="cmd-overlay hidden" id="cmdOverlay">
-  <div class="cmd-box">
-    <div class="cmd-input-row">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-      <input id="cmdInput" type="text" placeholder="Jump to a station…" autocomplete="off" />
-      <span class="cmd-esc">ESC</span>
-    </div>
-    <div id="cmdList"></div>
-  </div>
-</div>
+    .badge-count {
+      background: var(--hover-bg);
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 10px;
+    }
 
-<script>
-(function(){
-  "use strict";
+    .toggle-btn.active .badge-count {
+      background: #ffe1e2;
+      color: #c02b30;
+    }
 
-  /* ============================ CONFIG ============================ */
-  const CONFIG = {
-    mirrors: ['de1.api.radio-browser.info','de2.api.radio-browser.info','at1.api.radio-browser.info','nl1.api.radio-browser.info'],
-    pageSize: 1000,
-    maxPages: 60,          // safety cap -> up to 60,000 raw stations scanned
-    maxRetries: 3,
-    globeMaxPoints: 4000   // cap simultaneous globe markers for smooth WebGL perf
-  };
-  const KNOWN_CODECS = new Set(['MP3','AAC','AAC+','AACP','OGG','VORBIS','OGG VORBIS','FLAC','OPUS','WMA','MP4A','MPEG']);
-  const FALLBACK_LOGO = 'data:image/svg+xml;utf8,' + encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"><rect width="24" height="24" rx="6" fill="#f4f4f5"/><path d="M7 15a5 5 0 0 1 10 0" stroke="#9ca3af" stroke-width="1.6" fill="none"/><circle cx="12" cy="15" r="1.6" fill="#9ca3af"/><path d="M12 15V6l6-2" stroke="#9ca3af" stroke-width="1.6" fill="none"/></svg>'
-  );
+    html[data-theme="dark"] .toggle-btn.active .badge-count {
+      background: rgba(229, 72, 77, .2);
+      color: #ff9a9d;
+    }
 
-  const sleepMs = ms => new Promise(r=>setTimeout(r,ms));
+    .icon-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      cursor: pointer;
+      color: var(--fg);
+      flex: 0 0 auto;
+    }
 
-  /* ============================ STATE ============================ */
-  const state = {
-    allStations: [],
-    filtered: [],
-    filters: { country:'all', genre:'all', favoritesOnly:false, search:'' },
-    favorites: new Set(safeJsonParse(localStorage.getItem('gr_favorites'), [])),
-    selectedUuid: null,
-    volume: clampNum(Number(localStorage.getItem('gr_volume')), 0, 100, 70),
-    sleepTimeout: null,
-    sleepInterval: null,
-    sleepEndsAt: null,
-    renderedCount: 0,
-    renderStep: 90,
-    loading: true,
-    loadedAll: false,
-    theme: localStorage.getItem('gr_theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
-  };
-  function safeJsonParse(str, fallback){ try{ const v = JSON.parse(str); return v==null?fallback:v; }catch(e){ return fallback; } }
-  function clampNum(n, min, max, fallback){ if(!Number.isFinite(n)) return fallback; return Math.min(max, Math.max(min, n)); }
+    .icon-btn svg {
+      width: 15px;
+      height: 15px;
+    }
 
-  const pointsMap = new Map(); // stationuuid -> persistent point object (reused across filter/theme updates)
+    .icon-btn:hover {
+      border-color: #ccc;
+    }
 
-  /* ============================ DOM ============================ */
-  const $ = sel => document.querySelector(sel);
-  const cardsGrid = $('#cardsGrid');
-  const cardsScroll = $('#cardsScroll');
-  const countNum = $('#countNum');
-  const totalLine = $('#totalLine');
-  const clearFiltersLink = $('#clearFilters');
-  const loadProgress = $('#loadProgress');
-  const loadProgressText = $('#loadProgressText');
-  const countryFilter = $('#countryFilter');
-  const genreFilter = $('#genreFilter');
-  const favToggle = $('#favToggle');
-  const favCount = $('#favCount');
-  const searchInput = $('#searchInput');
-  const audioEl = $('#audioEl');
-  const playBtn = $('#playBtn');
-  const playIcon = $('#playIcon');
-  const npLogo = $('#npLogo');
-  const npName = $('#npName');
-  const npSub = $('#npSub');
-  const npStatusDot = $('#npStatusDot');
-  const volumeSlider = $('#volumeSlider');
-  const globeCountEl = $('#globeCount');
-  const sleepBtn = $('#sleepBtn');
-  const sleepMenu = $('#sleepMenu');
-  const sleepLabel = $('#sleepLabel');
-  const sleepRemain = $('#sleepRemain');
-  const cmdOverlay = $('#cmdOverlay');
-  const cmdInput = $('#cmdInput');
-  const cmdList = $('#cmdList');
-  const themeToggle = $('#themeToggle');
-  const themeIcon = $('#themeIcon');
+    .sleep-wrap {
+      position: relative;
+    }
 
-  /* ============================ THEME ============================ */
-  const SUN_PATH = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
-  const MOON_PATH = '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
+    #sleepMenu {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      padding: 6px;
+      display: none;
+      z-index: 50;
+      min-width: 150px;
+    }
 
-  function applyTheme(theme, skipGlobeUpdate){
-    state.theme = theme;
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('gr_theme', theme);
-    themeIcon.innerHTML = theme === 'dark' ? SUN_PATH : MOON_PATH;
-    themeToggle.title = theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
-    if(!skipGlobeUpdate) setGlobeTheme(theme);
-  }
-  themeToggle.addEventListener('click', () => applyTheme(state.theme === 'dark' ? 'light' : 'dark'));
-  applyTheme(state.theme, true);
+    #sleepMenu.open {
+      display: block;
+    }
 
-  /* ============================ FETCH + VALIDATE ============================ */
-  async function fetchPage(offset, limit){
-    let lastErr = null;
-    for(let attempt=0; attempt<CONFIG.maxRetries; attempt++){
-      const host = CONFIG.mirrors[(attempt + Math.floor(offset/limit)) % CONFIG.mirrors.length];
-      try{
-        const url = `https://${host}/json/stations/search?offset=${offset}&limit=${limit}&hidebroken=true&is_https=true&has_geo_info=true&order=clickcount&reverse=true`;
-        const res = await fetch(url, { headers: { 'Content-Type':'application/json' } });
-        if(!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        if(!Array.isArray(data)) throw new Error('Unexpected payload shape');
-        return data;
-      }catch(err){
-        lastErr = err;
-        await sleepMs(400 * (attempt+1));
+    #sleepMenu button {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      background: none;
+      border: none;
+      padding: 7px 9px;
+      font-size: 12.5px;
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--fg);
+      text-align: left;
+    }
+
+    #sleepMenu button:hover {
+      background: var(--hover-bg);
+    }
+
+    #sleepMenu button.active {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* ---------- LAYOUT ---------- */
+    .layout {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+    }
+
+    .panel-left {
+      flex: 0 0 40%;
+      max-width: 40%;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: var(--panel);
+    }
+
+    .panel-left-head {
+      padding: 14px 16px 10px;
+      flex: 0 0 auto;
+      border-bottom: 1px solid var(--border-2);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .panel-left-head h1 {
+      font-size: 13px;
+      margin: 0 0 2px;
+      font-weight: 700;
+    }
+
+    .panel-left-head .count-line {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .panel-left-head .count-line b {
+      color: var(--fg);
+      font-weight: 700;
+    }
+
+    .clear-filters-link {
+      font-size: 11.5px;
+      color: var(--accent);
+      cursor: pointer;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .clear-filters-link:hover {
+      text-decoration: underline;
+    }
+
+    .load-progress {
+      font-size: 11px;
+      color: var(--muted-2);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 16px 8px;
+    }
+
+    .load-progress .mini-spin {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      animation: spin .7s linear infinite;
+    }
+
+    .load-progress.done {
+      color: #12b76a;
+    }
+
+    .cards-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 12px;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 9px;
+    }
+
+    .station-card {
+      position: relative;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--card-bg);
+      padding: 10px 9px 9px;
+      cursor: pointer;
+      transition: border-color .15s, box-shadow .15s;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .station-card:hover {
+      border-color: #b9b9b9;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, .06);
+    }
+
+    .station-card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .station-card .logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--hover-bg);
+      object-fit: cover;
+      border: 1px solid var(--border-2);
+      flex: 0 0 auto;
+    }
+
+    .station-card .s-name {
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.25;
+      width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+
+    .station-card .s-meta {
+      font-size: 10.5px;
+      color: var(--muted);
+      width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .station-card .s-genre {
+      font-size: 9.5px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 6px;
+      border-radius: 5px;
+      text-transform: uppercase;
+      letter-spacing: .03em;
+    }
+
+    .fav-btn {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--overlay-bg);
+      border: 1px solid var(--overlay-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .fav-btn svg {
+      width: 11px;
+      height: 11px;
+      fill: none;
+      stroke: var(--muted-2);
+      stroke-width: 2;
+    }
+
+    .fav-btn.is-fav svg {
+      fill: #f5a623;
+      stroke: #f5a623;
+    }
+
+    .playing-badge {
+      position: absolute;
+      bottom: 7px;
+      right: 7px;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .playing-badge .bar {
+      width: 2px;
+      background: var(--accent);
+      border-radius: 2px;
+      animation: eq 0.8s ease-in-out infinite alternate;
+    }
+
+    .playing-badge .bar:nth-child(2) {
+      animation-delay: .15s;
+    }
+
+    .playing-badge .bar:nth-child(3) {
+      animation-delay: .3s;
+    }
+
+    @keyframes eq {
+      from {
+        height: 3px;
+      }
+
+      to {
+        height: 10px;
       }
     }
-    console.warn('Failed to fetch page at offset', offset, lastErr);
-    return null; // signal failure for this page (paging loop will stop gracefully)
-  }
 
-  function isQualityStation(s){
-    const url = (s.url_resolved || s.url || '').trim();
-    if(!/^https:\/\//i.test(url)) return false;
-    const codec = (s.codec || '').trim().toUpperCase();
-    if(!codec || !KNOWN_CODECS.has(codec)) return false;
-    const lat = Number(s.geo_lat), lng = Number(s.geo_long);
-    if(!Number.isFinite(lat) || !Number.isFinite(lng)) return false;
-    if(lat < -90 || lat > 90 || lng < -180 || lng > 180) return false;
-    if(Math.abs(lat) < 0.001 && Math.abs(lng) < 0.001) return false; // null-island / missing geo
-    if(s.lastcheckok !== 1 && s.lastcheckok !== undefined) return false;
-    if(!s.stationuuid) return false;
-    return true;
-  }
+    .empty-state,
+    .loading-state,
+    .error-state {
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      grid-column: 1/-1;
+    }
 
-  function normalize(s){
-    const tags = (s.tags || '').split(',').map(t=>t.trim()).filter(Boolean);
-    const genre = tags[0] ? tags[0].replace(/\b\w/g, c=>c.toUpperCase()) : 'General';
-    return {
-      uuid: s.stationuuid,
-      name: (s.name && s.name.trim()) || 'Untitled Station',
-      country: (s.country && s.country.trim()) || 'Unknown',
-      countrycode: s.countrycode || '',
-      tagsList: tags.length ? tags : ['General'],
-      genre,
-      favicon: (s.favicon && /^https?:\/\//i.test(s.favicon)) ? s.favicon : '',
-      url: s.url_resolved || s.url,
-      codec: (s.codec||'').toUpperCase(),
-      bitrate: s.bitrate || 0,
-      lat: Number(s.geo_lat),
-      lng: Number(s.geo_long),
-      votes: s.votes || 0,
-      clickcount: s.clickcount || 0,
-      language: s.language || ''
-    };
-  }
+    .spinner {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2.5px solid var(--border);
+      border-top-color: var(--accent);
+      animation: spin .7s linear infinite;
+      margin: 0 auto 12px;
+    }
 
-  const seenUuids = new Set();
-  function ingestPage(rawArr){
-    let added = 0;
-    rawArr.forEach(raw => {
-      if(!isQualityStation(raw)) return;
-      if(seenUuids.has(raw.stationuuid)) return;
-      seenUuids.add(raw.stationuuid);
-      const s = normalize(raw);
-      state.allStations.push(s);
-      if(!pointsMap.has(s.uuid)) pointsMap.set(s.uuid, { uuid:s.uuid, lat:s.lat, lng:s.lng, station:s });
-      added++;
-    });
-    return added;
-  }
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
 
-  async function loadAllStations(){
-    let offset = 0, page = 0, hadFailure = false;
-    while(page < CONFIG.maxPages){
-      const batch = await fetchPage(offset, CONFIG.pageSize);
-      if(batch === null){ hadFailure = true; break; }
-      if(batch.length === 0) break;
-      ingestPage(batch);
+    .retry-btn {
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: var(--fg);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
 
-      if(page === 0){
-        // first page landed: unblock the UI immediately
+    .sentinel {
+      height: 1px;
+      grid-column: 1/-1;
+    }
+
+    .load-more-hint {
+      grid-column: 1/-1;
+      text-align: center;
+      padding: 10px;
+      font-size: 11.5px;
+      color: var(--muted-2);
+    }
+
+    /* ---------- RIGHT PANEL / GLOBE ---------- */
+    .panel-right {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+      background: var(--globe-bg);
+      overflow: hidden;
+      transition: background .3s ease;
+    }
+
+    .panel-right::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: min(72vmin, 540px);
+      height: min(72vmin, 540px);
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(0, 229, 255, 0.32) 0%, rgba(13, 71, 161, 0.22) 42%, rgba(2, 6, 23, 0) 72%);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 1;
+      filter: blur(28px);
+      opacity: 0.85;
+      transition: opacity .3s ease;
+    }
+
+    html[data-theme="light"] .panel-right::before {
+      opacity: 0.2;
+      background: radial-gradient(circle, rgba(75, 157, 255, 0.25) 0%, rgba(200, 225, 255, 0) 65%);
+    }
+
+    #globeViz {
+      position: absolute;
+      inset: 0;
+      cursor: grab;
+      z-index: 2;
+    }
+
+    #globeViz:active {
+      cursor: grabbing;
+    }
+
+    .globe-overlay-top {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 5;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .globe-stat {
+      background: var(--overlay-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--overlay-border);
+      color: var(--overlay-fg);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      pointer-events: auto;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .globe-stat b {
+      font-weight: 700;
+      font-size: 13px;
+      display: block;
+    }
+
+    .globe-legend {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--overlay-muted);
+    }
+
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex: 0 0 auto;
+    }
+
+    .legend-dot.station {
+      background: #00f3ff;
+      box-shadow: 0 0 8px #00f3ff, 0 0 14px rgba(0, 243, 255, 0.65);
+    }
+
+    .legend-dot.fav {
+      background: #ffb703;
+      box-shadow: 0 0 8px #ffb703, 0 0 14px rgba(255, 183, 3, 0.65);
+    }
+
+    .legend-dot.active {
+      background: #ffffff;
+      box-shadow: 0 0 8px #ffffff, 0 0 16px #00f3ff;
+      animation: pulse-legend-dot 1.3s infinite ease-in-out;
+    }
+
+    @keyframes pulse-legend-dot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.85; }
+    }
+
+    .globe-hint {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      color: var(--overlay-muted);
+      font-size: 11px;
+      z-index: 5;
+      background: var(--overlay-bg);
+      border: 1px solid var(--overlay-border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    }
+
+    .g-tooltip {
+      font-family: 'Inter', sans-serif;
+      background: #fff;
+      color: #0a0a0a;
+      padding: 8px 10px;
+      border-radius: 8px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, .25);
+      font-size: 12px;
+      max-width: 200px;
+      line-height: 1.4;
+    }
+
+    .g-tooltip b {
+      display: block;
+      font-size: 12.5px;
+      margin-bottom: 1px;
+    }
+
+    .g-tooltip span {
+      color: #767676;
+      font-size: 11px;
+    }
+
+    /* ---------- PLAYER ---------- */
+    .player {
+      height: var(--player-h);
+      flex: 0 0 auto;
+      border-top: 1px solid var(--border);
+      background: var(--panel);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 0 18px;
+      z-index: 20;
+    }
+
+    .player .np-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 9px;
+      background: var(--hover-bg);
+      object-fit: cover;
+      border: 1px solid var(--border-2);
+      flex: 0 0 auto;
+    }
+
+    .np-info {
+      min-width: 0;
+      width: 190px;
+      flex: 0 0 auto;
+    }
+
+    .np-info .np-name {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .np-info .np-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ccc;
+      flex: 0 0 auto;
+    }
+
+    .status-dot.live {
+      background: #12b76a;
+      box-shadow: 0 0 0 2px rgba(18, 183, 106, .18);
+    }
+
+    .status-dot.loading {
+      background: #f5a623;
+      animation: pulse 1s infinite;
+    }
+
+    .status-dot.error {
+      background: var(--danger);
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: .35;
+      }
+    }
+
+    .play-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--fg);
+      border: none;
+      color: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex: 0 0 auto;
+      transition: transform .1s;
+    }
+
+    .play-btn:hover {
+      transform: scale(1.05);
+    }
+
+    .play-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .play-btn:disabled {
+      opacity: .35;
+      cursor: not-allowed;
+    }
+
+    .vol-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      width: 120px;
+      flex: 0 0 auto;
+    }
+
+    .vol-wrap svg {
+      width: 15px;
+      height: 15px;
+      color: var(--muted);
+      flex: 0 0 auto;
+    }
+
+    input[type=range] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 3px;
+      background: var(--border);
+      border-radius: 3px;
+      outline: none;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--fg);
+      cursor: pointer;
+      margin-top: -4.5px;
+    }
+
+    input[type=range]::-moz-range-thumb {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--fg);
+      border: none;
+      cursor: pointer;
+    }
+
+    .player-mid {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .player-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: auto;
+    }
+
+    .sleep-remain {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .footer-copy {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    /* ---------- COMMAND PALETTE ---------- */
+    .cmd-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 10, 12, .5);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 12vh;
+      z-index: 100;
+    }
+
+    .cmd-overlay.hidden {
+      display: none;
+    }
+
+    .cmd-box {
+      width: 560px;
+      max-width: 92vw;
+      background: var(--card-bg);
+      color: var(--fg);
+      border-radius: 12px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .35);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      max-height: 60vh;
+      border: 1px solid var(--border);
+    }
+
+    .cmd-input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      flex: 0 0 auto;
+    }
+
+    .cmd-input-row svg {
+      width: 16px;
+      height: 16px;
+      color: var(--muted-2);
+      flex: 0 0 auto;
+    }
+
+    #cmdInput {
+      border: none;
+      outline: none;
+      font-size: 14.5px;
+      flex: 1;
+      background: transparent;
+      color: var(--fg);
+    }
+
+    .cmd-esc {
+      font-size: 10.5px;
+      color: var(--muted-2);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    #cmdList {
+      overflow-y: auto;
+      padding: 6px;
+    }
+
+    .cmd-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .cmd-item.sel,
+    .cmd-item:hover {
+      background: var(--hover-bg);
+    }
+
+    .cmd-item img {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: var(--hover-bg);
+      flex: 0 0 auto;
+    }
+
+    .cmd-item .ci-name {
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .cmd-item .ci-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .cmd-empty {
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    /* ---------- RESPONSIVE ---------- */
+    @media (max-width: 980px) {
+      .layout {
+        flex-direction: column;
+      }
+
+      .panel-left,
+      .panel-right {
+        flex: 1 1 50%;
+        max-width: 100%;
+      }
+
+      .panel-left {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .np-info {
+        width: 120px;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .player-mid {
+        display: none;
+      }
+
+      .filters-row {
+        width: 100%;
+        justify-content: flex-start;
+        margin-left: 0;
+      }
+
+      .search-box {
+        order: 1;
+        flex-basis: 100%;
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="app">
+
+    <header class="topbar">
+      <div class="brand"><span class="dot"></span>Global Radio <small>/ live</small></div>
+
+      <div class="search-box">
+        <svg class="icon-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M21 21l-4.3-4.3" />
+        </svg>
+        <input id="searchInput" type="text" placeholder="Search stations, countries, genres…" autocomplete="off" />
+        <span class="kbd-hint" id="kbdHint">⌘K</span>
+      </div>
+
+      <div class="filters-row">
+        <div class="select-wrap"><select id="countryFilter" class="filter-select"></select></div>
+        <div class="select-wrap"><select id="genreFilter" class="filter-select"></select></div>
+        <button class="toggle-btn" id="favToggle" title="Show favorites only">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M12 21s-6.7-4.35-9.3-8.1C.8 9.9 1.9 6 5.2 5c2-.6 3.9.2 4.8 1.8.9-1.6 2.8-2.4 4.8-1.8 3.3 1 4.4 4.9 2.5 7.9C18.7 16.65 12 21 12 21z" />
+          </svg>
+          <span>Favorites</span><span class="badge-count" id="favCount">0</span>
+        </button>
+        <div class="sleep-wrap">
+          <button class="toggle-btn" id="sleepBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 3" />
+            </svg>
+            <span id="sleepLabel">Sleep</span>
+          </button>
+          <div id="sleepMenu">
+            <button data-min="0">Off</button>
+            <button data-min="10">10 minutes</button>
+            <button data-min="20">20 minutes</button>
+            <button data-min="30">30 minutes</button>
+            <button data-min="45">45 minutes</button>
+            <button data-min="60">60 minutes</button>
+          </div>
+        </div>
+        <button class="icon-btn" id="themeToggle" title="Toggle light/dark theme">
+          <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel-left">
+        <div class="panel-left-head">
+          <div>
+            <h1>All Stations</h1>
+            <div class="count-line"><b id="countNum">0</b> stations <span id="totalLine"></span></div>
+          </div>
+          <span class="clear-filters-link" id="clearFilters" style="display:none;">Clear filters</span>
+        </div>
+        <div class="load-progress" id="loadProgress" style="display:none;">
+          <span class="mini-spin"></span><span id="loadProgressText">Loading…</span>
+        </div>
+        <div class="cards-scroll" id="cardsScroll">
+          <div class="cards-grid" id="cardsGrid">
+            <div class="loading-state" id="loadingState">
+              <div class="spinner"></div>
+              Fetching stations from Radio Browser…
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel-right">
+        <div id="globeViz"></div>
+        <div class="globe-overlay-top">
+          <div class="globe-stat"><b id="globeCount">0</b> live on globe</div>
+          <div class="globe-stat globe-legend">
+            <div class="legend-item"><span class="legend-dot station"></span>Station</div>
+            <div class="legend-item"><span class="legend-dot fav"></span>Favorite</div>
+            <div class="legend-item"><span class="legend-dot active"></span>Now Playing</div>
+          </div>
+        </div>
+        <div class="globe-hint">Drag to rotate · scroll to zoom · click a marker to play</div>
+      </section>
+    </main>
+
+    <footer class="player">
+      <img id="npLogo" class="np-logo" src="" alt="" />
+      <div class="np-info">
+        <div class="np-name" id="npName">No station selected</div>
+        <div class="np-sub"><span class="status-dot" id="npStatusDot"></span><span id="npSub">Pick a station to
+            start</span></div>
+      </div>
+      <button class="play-btn" id="playBtn" disabled>
+        <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M8 5v14l11-7z" />
+        </svg>
+      </button>
+      <div class="player-mid">
+        <div class="vol-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M11 5 6 9H2v6h4l5 4V5z" />
+            <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+          </svg>
+          <input type="range" id="volumeSlider" min="0" max="100" value="70">
+        </div>
+      </div>
+      <div class="player-right">
+        <span class="sleep-remain" id="sleepRemain"></span>
+        <span class="footer-copy">© 2026 Mayuddin Rathod</span>
+      </div>
+    </footer>
+  </div>
+
+  <audio id="audioEl" preload="none" crossorigin="anonymous"></audio>
+
+  <div class="cmd-overlay hidden" id="cmdOverlay">
+    <div class="cmd-box">
+      <div class="cmd-input-row">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M21 21l-4.3-4.3" />
+        </svg>
+        <input id="cmdInput" type="text" placeholder="Jump to a station…" autocomplete="off" />
+        <span class="cmd-esc">ESC</span>
+      </div>
+      <div id="cmdList"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ============================ CONFIG ============================ */
+      const CONFIG = {
+        mirrors: ['de1.api.radio-browser.info', 'de2.api.radio-browser.info', 'at1.api.radio-browser.info', 'nl1.api.radio-browser.info'],
+        topClickCount: 500,    // fetch top N stations by click count (same as referenced site)
+        maxRetries: 3,
+        globeMaxPoints: 4000   // cap simultaneous globe markers for smooth WebGL perf
+      };
+      const FALLBACK_LOGO = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"><rect width="24" height="24" rx="6" fill="#f4f4f5"/><path d="M7 15a5 5 0 0 1 10 0" stroke="#9ca3af" stroke-width="1.6" fill="none"/><circle cx="12" cy="15" r="1.6" fill="#9ca3af"/><path d="M12 15V6l6-2" stroke="#9ca3af" stroke-width="1.6" fill="none"/></svg>'
+      );
+
+      const sleepMs = ms => new Promise(r => setTimeout(r, ms));
+
+      /* ============================ STATE ============================ */
+      const state = {
+        allStations: [],
+        filtered: [],
+        filters: { country: 'all', genre: 'all', favoritesOnly: false, search: '' },
+        favorites: new Set(safeJsonParse(localStorage.getItem('gr_favorites'), [])),
+        selectedUuid: null,
+        volume: clampNum(Number(localStorage.getItem('gr_volume')), 0, 100, 70),
+        sleepTimeout: null,
+        sleepInterval: null,
+        sleepEndsAt: null,
+        renderedCount: 0,
+        renderStep: 90,
+        loading: true,
+        loadedAll: false,
+        theme: localStorage.getItem('gr_theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
+      };
+      function safeJsonParse(str, fallback) { try { const v = JSON.parse(str); return v == null ? fallback : v; } catch (e) { return fallback; } }
+      function clampNum(n, min, max, fallback) { if (!Number.isFinite(n)) return fallback; return Math.min(max, Math.max(min, n)); }
+
+      const pointsMap = new Map(); // stationuuid -> persistent point object (for globe markers)
+      const stationsMap = new Map(); // stationuuid -> station object (for full catalog lookups)
+
+      /* ============================ DOM ============================ */
+      const $ = sel => document.querySelector(sel);
+      const cardsGrid = $('#cardsGrid');
+      const cardsScroll = $('#cardsScroll');
+      const countNum = $('#countNum');
+      const totalLine = $('#totalLine');
+      const clearFiltersLink = $('#clearFilters');
+      const loadProgress = $('#loadProgress');
+      const loadProgressText = $('#loadProgressText');
+      const countryFilter = $('#countryFilter');
+      const genreFilter = $('#genreFilter');
+      const favToggle = $('#favToggle');
+      const favCount = $('#favCount');
+      const searchInput = $('#searchInput');
+      const audioEl = $('#audioEl');
+      const playBtn = $('#playBtn');
+      const playIcon = $('#playIcon');
+      const npLogo = $('#npLogo');
+      const npName = $('#npName');
+      const npSub = $('#npSub');
+      const npStatusDot = $('#npStatusDot');
+      const volumeSlider = $('#volumeSlider');
+      const globeCountEl = $('#globeCount');
+      const sleepBtn = $('#sleepBtn');
+      const sleepMenu = $('#sleepMenu');
+      const sleepLabel = $('#sleepLabel');
+      const sleepRemain = $('#sleepRemain');
+      const cmdOverlay = $('#cmdOverlay');
+      const cmdInput = $('#cmdInput');
+      const cmdList = $('#cmdList');
+      const themeToggle = $('#themeToggle');
+      const themeIcon = $('#themeIcon');
+
+      /* ============================ THEME ============================ */
+      const SUN_PATH = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+      const MOON_PATH = '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
+
+      function applyTheme(theme, skipGlobeUpdate) {
+        state.theme = theme;
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem('gr_theme', theme);
+        themeIcon.innerHTML = theme === 'dark' ? SUN_PATH : MOON_PATH;
+        themeToggle.title = theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
+        if (!skipGlobeUpdate) setGlobeTheme(theme);
+      }
+      themeToggle.addEventListener('click', () => applyTheme(state.theme === 'dark' ? 'light' : 'dark'));
+      applyTheme(state.theme, true);
+
+      /* ============================ FETCH + VALIDATE ============================ */
+      async function fetchStations() {
+        let lastErr = null;
+        for (let attempt = 0; attempt < CONFIG.maxRetries; attempt++) {
+          const host = CONFIG.mirrors[attempt % CONFIG.mirrors.length];
+          try {
+            const url = `https://${host}/json/stations/topclick/${CONFIG.topClickCount}`;
+            const res = await fetch(url, { headers: { 'User-Agent': 'RadioGlobal/1.0' } });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const data = await res.json();
+            if (!Array.isArray(data)) throw new Error('Unexpected payload shape');
+            return data;
+          } catch (err) {
+            lastErr = err;
+            await sleepMs(400 * (attempt + 1));
+          }
+        }
+        console.warn('Failed to fetch stations:', lastErr);
+        return null;
+      }
+
+      // Same minimal filter as referenced site: needs a resolved URL, a name, and a known codec
+      function isQualityStation(s) {
+        const url = (s.url_resolved || '').trim();
+        if (!url) return false;
+        if (!(s.name && s.name.trim().length > 0)) return false;
+        if ((s.codec || '').toUpperCase() === 'UNKNOWN') return false;
+        if (!s.stationuuid) return false;
+        return true;
+      }
+
+      function normalize(s) {
+        const tags = (s.tags || '').split(',').map(t => t.trim()).filter(Boolean);
+        const genre = tags[0] ? tags[0].replace(/\b\w/g, c => c.toUpperCase()) : 'General';
+        const lat = Number(s.geo_lat);
+        const lng = Number(s.geo_long);
+        // hasGeo: valid non-null-island coordinates (needed for globe marker)
+        const hasGeo = Number.isFinite(lat) && Number.isFinite(lng)
+          && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180
+          && !(Math.abs(lat) < 0.001 && Math.abs(lng) < 0.001);
+        return {
+          uuid: s.stationuuid,
+          name: (s.name && s.name.trim()) || 'Untitled Station',
+          country: (s.country && s.country.trim()) || 'Unknown',
+          countrycode: s.countrycode || '',
+          tagsList: tags.length ? tags : ['General'],
+          genre,
+          favicon: (s.favicon && /^https?:\/\//i.test(s.favicon)) ? s.favicon : '',
+          url: s.url_resolved || s.url,
+          codec: (s.codec || '').toUpperCase(),
+          bitrate: s.bitrate || 0,
+          lat: hasGeo ? lat : null,
+          lng: hasGeo ? lng : null,
+          hasGeo,
+          votes: s.votes || 0,
+          clickcount: s.clickcount || 0,
+          language: s.language || ''
+        };
+      }
+
+      const seenUuids = new Set();
+      function ingestStations(rawArr) {
+        rawArr.forEach(raw => {
+          if (!isQualityStation(raw)) return;
+          if (seenUuids.has(raw.stationuuid)) return;
+          seenUuids.add(raw.stationuuid);
+          const s = normalize(raw);
+          state.allStations.push(s);
+          stationsMap.set(s.uuid, s);
+          // Only add to globe points map if it has valid geo coordinates
+          if (s.hasGeo && !pointsMap.has(s.uuid)) {
+            pointsMap.set(s.uuid, { uuid: s.uuid, lat: s.lat, lng: s.lng, station: s });
+          }
+        });
+      }
+
+      async function loadAllStations() {
+        const batch = await fetchStations();
+        const hadFailure = batch === null;
+        if (!hadFailure && batch.length > 0) {
+          ingestStations(batch);
+        }
         state.loading = false;
+        state.loadedAll = true;
         initGlobeIfNeeded();
         renderFacets();
         applyFilters();
-        if(state.filtered.length){
-          selectStation(state.filtered[0].uuid, { skipFocus:false, autoplay:false });
+        if (state.filtered.length) {
+          selectStation(state.filtered[0].uuid, { skipFocus: false, autoplay: false });
         }
-      }else{
-        renderFacets();
-        applyFilters();
+        updateLoadProgress(true, hadFailure);
       }
-      updateLoadProgress(false, hadFailure);
 
-      offset += batch.length;
-      page++;
-      if(batch.length < CONFIG.pageSize) break; // reached the end of the catalog
-      await sleepMs(40);
-    }
-    state.loadedAll = true;
-    updateLoadProgress(true, hadFailure);
-  }
-
-  function updateLoadProgress(done, hadFailure){
-    if(done){
-      if(hadFailure){
-        loadProgress.style.display = 'flex';
-        loadProgress.classList.remove('done');
-        loadProgressText.textContent = `Loaded ${state.allStations.length} stations (network hiccup stopped further loading)`;
-        loadProgress.querySelector('.mini-spin').style.display = 'none';
-      }else{
-        loadProgress.classList.add('done');
-        loadProgressText.textContent = `All ${state.allStations.length} stations loaded`;
-        loadProgress.querySelector('.mini-spin').style.display = 'none';
-        setTimeout(() => { loadProgress.style.display = 'none'; }, 3000);
+      function updateLoadProgress(done, hadFailure) {
+        if (done) {
+          if (hadFailure) {
+            loadProgress.style.display = 'flex';
+            loadProgress.classList.remove('done');
+            loadProgressText.textContent = `Failed to load stations — check your connection`;
+            loadProgress.querySelector('.mini-spin').style.display = 'none';
+          } else {
+            loadProgress.classList.add('done');
+            loadProgressText.textContent = `${state.allStations.length} stations loaded`;
+            loadProgress.querySelector('.mini-spin').style.display = 'none';
+            setTimeout(() => { loadProgress.style.display = 'none'; }, 3000);
+          }
+        } else {
+          loadProgress.style.display = 'flex';
+          loadProgress.querySelector('.mini-spin').style.display = 'inline-block';
+          loadProgressText.textContent = `Loading stations…`;
+        }
+        totalLine.textContent = state.loadedAll ? `(top ${CONFIG.topClickCount} by popularity)` : '';
       }
-    }else{
-      loadProgress.style.display = 'flex';
-      loadProgress.querySelector('.mini-spin').style.display = 'inline-block';
-      loadProgressText.textContent = `Loading full catalog… ${state.allStations.length} stations so far`;
-    }
-    totalLine.textContent = state.loadedAll ? `(catalog: ${state.allStations.length})` : '';
-  }
 
-  /* ============================ FACETED FILTERING ============================ */
-  function matches(station, f){
-    if(f.country !== 'all' && station.country !== f.country) return false;
-    if(f.genre !== 'all' && !station.tagsList.includes(f.genre)) return false;
-    if(f.favoritesOnly && !state.favorites.has(station.uuid)) return false;
-    if(f.search){
-      const q = f.search.toLowerCase();
-      const hay = (station.name + ' ' + station.country + ' ' + station.tagsList.join(' ')).toLowerCase();
-      if(!hay.includes(q)) return false;
-    }
-    return true;
-  }
+      /* ============================ FACETED FILTERING ============================ */
+      function matches(station, f) {
+        if (f.country !== 'all' && station.country !== f.country) return false;
+        if (f.genre !== 'all' && !station.tagsList.includes(f.genre)) return false;
+        if (f.favoritesOnly && !state.favorites.has(station.uuid)) return false;
+        if (f.search) {
+          const q = f.search.toLowerCase();
+          const hay = (station.name + ' ' + station.country + ' ' + station.tagsList.join(' ')).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }
 
-  function getFiltered(excludeKeys){
-    const f = Object.assign({}, state.filters);
-    (excludeKeys||[]).forEach(k=> f[k] = (k==='favoritesOnly') ? false : 'all');
-    return state.allStations.filter(s => matches(s, f));
-  }
+      function getFiltered(excludeKeys) {
+        const f = Object.assign({}, state.filters);
+        (excludeKeys || []).forEach(k => f[k] = (k === 'favoritesOnly') ? false : 'all');
+        return state.allStations.filter(s => matches(s, f));
+      }
 
-  function hasActiveFilters(){
-    return state.filters.country!=='all' || state.filters.genre!=='all' || state.filters.favoritesOnly || !!state.filters.search;
-  }
+      function hasActiveFilters() {
+        return state.filters.country !== 'all' || state.filters.genre !== 'all' || state.filters.favoritesOnly || !!state.filters.search;
+      }
 
-  function applyFilters(){
-    state.filtered = getFiltered([]);
-    state.renderedCount = Math.min(state.renderStep, state.filtered.length);
-    renderCards();
-    updateGlobePoints();
-    updateHeaderCounts();
-    clearFiltersLink.style.display = hasActiveFilters() ? 'inline' : 'none';
-  }
+      function applyFilters() {
+        state.filtered = getFiltered([]);
+        state.renderedCount = Math.min(state.renderStep, state.filtered.length);
+        renderCards();
+        updateGlobePoints();
+        updateHeaderCounts();
+        clearFiltersLink.style.display = hasActiveFilters() ? 'inline' : 'none';
+      }
 
-  function updateHeaderCounts(){
-    const n = state.filtered.length;
-    countNum.textContent = n;
-    const activeStation = state.selectedUuid && pointsMap.get(state.selectedUuid);
-    document.title = `(${n}) Global Radio${activeStation ? ' — ' + activeStation.station.name : ''}`;
-    globeCountEl.textContent = Math.min(n, CONFIG.globeMaxPoints);
-    favCount.textContent = state.favorites.size;
-  }
+      function updateHeaderCounts() {
+        const n = state.filtered.length;
+        countNum.textContent = n;
+        const activeStation = state.selectedUuid && (stationsMap.get(state.selectedUuid) || state.allStations.find(st => st.uuid === state.selectedUuid));
+        document.title = `(${n}) Global Radio${activeStation ? ' — ' + activeStation.name : ''}`;
+        globeCountEl.textContent = Math.min(n, CONFIG.globeMaxPoints);
+        favCount.textContent = state.favorites.size;
+      }
 
-  function renderFacets(){
-    const countryPool = getFiltered(['country']);
-    const countryCounts = new Map();
-    countryPool.forEach(s => countryCounts.set(s.country, (countryCounts.get(s.country)||0) + 1));
-    const countryEntries = Array.from(countryCounts.entries()).sort((a,b)=> b[1]-a[1] || a[0].localeCompare(b[0]));
-    const prevCountry = state.filters.country;
-    countryFilter.innerHTML = `<option value="all">All Countries (${countryPool.length})</option>` +
-      countryEntries.map(([name,count]) => `<option value="${escapeAttr(name)}">${escapeHtml(name)} (${count})</option>`).join('');
-    countryFilter.value = countryEntries.some(([n])=>n===prevCountry) ? prevCountry : 'all';
-    state.filters.country = countryFilter.value;
+      function renderFacets() {
+        const countryPool = getFiltered(['country']);
+        const countryCounts = new Map();
+        countryPool.forEach(s => countryCounts.set(s.country, (countryCounts.get(s.country) || 0) + 1));
+        const countryEntries = Array.from(countryCounts.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+        const prevCountry = state.filters.country;
+        countryFilter.innerHTML = `<option value="all">All Countries (${countryPool.length})</option>` +
+          countryEntries.map(([name, count]) => `<option value="${escapeAttr(name)}">${escapeHtml(name)} (${count})</option>`).join('');
+        countryFilter.value = countryEntries.some(([n]) => n === prevCountry) ? prevCountry : 'all';
+        state.filters.country = countryFilter.value;
 
-    const genrePool = getFiltered(['genre']);
-    const genreCounts = new Map();
-    genrePool.forEach(s => s.tagsList.forEach(t => genreCounts.set(t, (genreCounts.get(t)||0) + 1)));
-    let genreEntries = Array.from(genreCounts.entries()).sort((a,b)=> b[1]-a[1]).slice(0, 60);
-    const prevGenre = state.filters.genre;
-    genreFilter.innerHTML = `<option value="all">All Genres (${genrePool.length})</option>` +
-      genreEntries.map(([name,count]) => `<option value="${escapeAttr(name)}">${escapeHtml(name)} (${count})</option>`).join('');
-    genreFilter.value = genreEntries.some(([n])=>n===prevGenre) ? prevGenre : 'all';
-    state.filters.genre = genreFilter.value;
-  }
+        const genrePool = getFiltered(['genre']);
+        const genreCounts = new Map();
+        genrePool.forEach(s => s.tagsList.forEach(t => genreCounts.set(t, (genreCounts.get(t) || 0) + 1)));
+        let genreEntries = Array.from(genreCounts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 60);
+        const prevGenre = state.filters.genre;
+        genreFilter.innerHTML = `<option value="all">All Genres (${genrePool.length})</option>` +
+          genreEntries.map(([name, count]) => `<option value="${escapeAttr(name)}">${escapeHtml(name)} (${count})</option>`).join('');
+        genreFilter.value = genreEntries.some(([n]) => n === prevGenre) ? prevGenre : 'all';
+        state.filters.genre = genreFilter.value;
+      }
 
-  function escapeHtml(str){ return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-  function escapeAttr(str){ return escapeHtml(str); }
-  function cssEscape(s){ return String(s).replace(/["\\]/g, '\\$&'); }
+      function escapeHtml(str) { return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+      function escapeAttr(str) { return escapeHtml(str); }
+      function cssEscape(s) { return String(s).replace(/["\\]/g, '\\$&'); }
 
-  /* ============================ CARDS (virtualized) ============================ */
-  function stationCardHtml(s){
-    const isFav = state.favorites.has(s.uuid);
-    const isActive = state.selectedUuid === s.uuid;
-    const isPlaying = isActive && !audioEl.paused && !audioEl.ended;
-    const logo = s.favicon || FALLBACK_LOGO;
-    return `
-    <div class="station-card${isActive?' active':''}" data-uuid="${s.uuid}" tabindex="0">
-      <button class="fav-btn${isFav?' is-fav':''}" data-fav="${s.uuid}" title="Toggle favorite" aria-label="Toggle favorite">
+      /* ============================ CARDS (virtualized) ============================ */
+      function stationCardHtml(s) {
+        const isFav = state.favorites.has(s.uuid);
+        const isActive = state.selectedUuid === s.uuid;
+        const isPlaying = isActive && !audioEl.paused && !audioEl.ended;
+        const logo = s.favicon || FALLBACK_LOGO;
+        return `
+    <div class="station-card${isActive ? ' active' : ''}" data-uuid="${s.uuid}" tabindex="0">
+      <button class="fav-btn${isFav ? ' is-fav' : ''}" data-fav="${s.uuid}" title="Toggle favorite" aria-label="Toggle favorite">
         <svg viewBox="0 0 24 24"><path d="M12 21s-6.7-4.35-9.3-8.1C.8 9.9 1.9 6 5.2 5c2-.6 3.9.2 4.8 1.8.9-1.6 2.8-2.4 4.8-1.8 3.3 1 4.4 4.9 2.5 7.9C18.7 16.65 12 21 12 21z"/></svg>
       </button>
       <img class="logo" src="${logo}" onerror="this.onerror=null;this.src='${FALLBACK_LOGO}'" loading="lazy" alt="" />
@@ -735,402 +1537,468 @@
       <span class="s-genre">${escapeHtml(s.genre)}</span>
       ${isPlaying ? '<div class="playing-badge"><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>' : ''}
     </div>`;
-  }
-
-  let io = null;
-  function renderCards(){
-    if(state.filtered.length === 0){
-      cardsGrid.innerHTML = `<div class="empty-state">No stations match the current filters.${hasActiveFilters() ? '<br/><button class="retry-btn" id="emptyClear">Clear filters</button>' : ''}</div>`;
-      const btn = document.getElementById('emptyClear');
-      if(btn) btn.addEventListener('click', clearAllFilters);
-      return;
-    }
-    const visible = state.filtered.slice(0, state.renderedCount);
-    let html = visible.map(stationCardHtml).join('');
-    if(state.renderedCount < state.filtered.length){
-      html += `<div class="sentinel" id="cardSentinel"></div>`;
-    }
-    cardsGrid.innerHTML = html;
-    attachSentinel();
-  }
-
-  function attachSentinel(){
-    const sentinel = document.getElementById('cardSentinel');
-    if(!sentinel) return;
-    if(io) io.disconnect();
-    io = new IntersectionObserver(entries => {
-      if(entries[0].isIntersecting){
-        growRenderedCount();
       }
-    }, { root: cardsScroll, rootMargin: '400px' });
-    io.observe(sentinel);
-  }
 
-  function growRenderedCount(){
-    if(state.renderedCount >= state.filtered.length) return;
-    state.renderedCount = Math.min(state.renderedCount + state.renderStep, state.filtered.length);
-    renderCards();
-  }
+      let io = null;
+      function renderCards() {
+        if (state.filtered.length === 0) {
+          cardsGrid.innerHTML = `<div class="empty-state">No stations match the current filters.${hasActiveFilters() ? '<br/><button class="retry-btn" id="emptyClear">Clear filters</button>' : ''}</div>`;
+          const btn = document.getElementById('emptyClear');
+          if (btn) btn.addEventListener('click', clearAllFilters);
+          return;
+        }
+        const visible = state.filtered.slice(0, state.renderedCount);
+        let html = visible.map(stationCardHtml).join('');
+        if (state.renderedCount < state.filtered.length) {
+          html += `<div class="sentinel" id="cardSentinel"></div>`;
+        }
+        cardsGrid.innerHTML = html;
+        attachSentinel();
+      }
 
-  function clearAllFilters(){
-    state.filters = { country:'all', genre:'all', favoritesOnly:false, search:'' };
-    searchInput.value = '';
-    favToggle.classList.remove('active');
-    renderFacets();
-    applyFilters();
-  }
-  clearFiltersLink.addEventListener('click', clearAllFilters);
+      function attachSentinel() {
+        const sentinel = document.getElementById('cardSentinel');
+        if (!sentinel) return;
+        if (io) io.disconnect();
+        io = new IntersectionObserver(entries => {
+          if (entries[0].isIntersecting) {
+            growRenderedCount();
+          }
+        }, { root: cardsScroll, rootMargin: '400px' });
+        io.observe(sentinel);
+      }
 
-  cardsGrid.addEventListener('click', (e) => {
-    const favBtn = e.target.closest('[data-fav]');
-    if(favBtn){ e.stopPropagation(); toggleFavorite(favBtn.getAttribute('data-fav')); return; }
-    const card = e.target.closest('.station-card');
-    if(card){ selectStation(card.getAttribute('data-uuid'), { fromGlobe:false }); }
-  });
-  cardsGrid.addEventListener('keydown', (e) => {
-    if(e.key !== 'Enter') return;
-    const card = e.target.closest('.station-card');
-    if(card) selectStation(card.getAttribute('data-uuid'), { fromGlobe:false });
-  });
+      function growRenderedCount() {
+        if (state.renderedCount >= state.filtered.length) return;
+        state.renderedCount = Math.min(state.renderedCount + state.renderStep, state.filtered.length);
+        renderCards();
+      }
 
-  function toggleFavorite(uuid){
-    if(!uuid) return;
-    if(state.favorites.has(uuid)) state.favorites.delete(uuid);
-    else state.favorites.add(uuid);
-    localStorage.setItem('gr_favorites', JSON.stringify(Array.from(state.favorites)));
-    const btn = cardsGrid.querySelector(`[data-fav="${cssEscape(uuid)}"]`);
-    if(btn) btn.classList.toggle('is-fav', state.favorites.has(uuid));
-    updateHeaderCounts();
-    refreshGlobeStyles();
-    if(state.filters.favoritesOnly) applyFilters();
-  }
+      function clearAllFilters() {
+        state.filters = { country: 'all', genre: 'all', favoritesOnly: false, search: '' };
+        searchInput.value = '';
+        favToggle.classList.remove('active');
+        renderFacets();
+        applyFilters();
+      }
+      clearFiltersLink.addEventListener('click', clearAllFilters);
 
-  /* ============================ GLOBE ============================ */
-  let globe = null;
-  const GLOBE_TEXTURES = {
-    light: { globe:'https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg', bg:null, atmosphere:'#6fb1ff' },
-    dark:  { globe:'https://unpkg.com/three-globe/example/img/earth-night.jpg', bg:'https://unpkg.com/three-globe/example/img/night-sky.png', atmosphere:'#3fd0ff' }
-  };
+      cardsGrid.addEventListener('click', (e) => {
+        const favBtn = e.target.closest('[data-fav]');
+        if (favBtn) { e.stopPropagation(); toggleFavorite(favBtn.getAttribute('data-fav')); return; }
+        const card = e.target.closest('.station-card');
+        if (card) { selectStation(card.getAttribute('data-uuid'), { fromGlobe: false }); }
+      });
+      cardsGrid.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter') return;
+        const card = e.target.closest('.station-card');
+        if (card) selectStation(card.getAttribute('data-uuid'), { fromGlobe: false });
+      });
 
-  function initGlobeIfNeeded(){
-    if(globe) return;
-    const t = GLOBE_TEXTURES[state.theme] || GLOBE_TEXTURES.light;
-    globe = Globe()(document.getElementById('globeViz'))
-      .backgroundColor('rgba(0,0,0,0)')
-      .globeImageUrl(t.globe)
-      .bumpImageUrl('https://unpkg.com/three-globe/example/img/earth-topology.png')
-      .showAtmosphere(true)
-      .atmosphereColor(t.atmosphere)
-      .atmosphereAltitude(0.2)
-      .showGraticules(false)
-      .pointsData([])
-      .pointLat('lat')
-      .pointLng('lng')
-      .pointColor(pointColor)
-      .pointAltitude(d => d.uuid === state.selectedUuid ? 0.035 : 0.012)
-      .pointRadius(d => d.uuid === state.selectedUuid ? 0.55 : 0.28)
-      .pointResolution(8)
-      .pointsMerge(false)
-      .pointLabel(pointTooltip)
-      .onPointClick(d => selectStation(d.uuid, { fromGlobe:true }))
-      .onPointHover(d => { document.getElementById('globeViz').style.cursor = d ? 'pointer' : 'grab'; });
+      function toggleFavorite(uuid) {
+        if (!uuid) return;
+        if (state.favorites.has(uuid)) state.favorites.delete(uuid);
+        else state.favorites.add(uuid);
+        localStorage.setItem('gr_favorites', JSON.stringify(Array.from(state.favorites)));
+        const btn = cardsGrid.querySelector(`[data-fav="${cssEscape(uuid)}"]`);
+        if (btn) btn.classList.toggle('is-fav', state.favorites.has(uuid));
+        updateHeaderCounts();
+        refreshGlobeStyles();
+        if (state.filters.favoritesOnly) applyFilters();
+      }
 
-    if(t.bg) globe.backgroundImageUrl(t.bg);
+      /* ============================ GLOBE ============================ */
+      let globe = null;
+      let resumeRotationTimer = null;
+      const GLOBE_TEXTURES = {
+        light: {
+          globe: 'https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg',
+          bg: null,
+          atmosphere: '#6fb1ff',
+          atmosphereAltitude: 0.2
+        },
+        dark: {
+          globe: 'https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg',
+          bg: null,
+          atmosphere: '#00e5ff',
+          atmosphereAltitude: 0.28
+        }
+      };
 
-    globe.pointOfView({ lat:20, lng:0, altitude:2.4 }, 0);
+      function scheduleResumeRotation() {
+        if (resumeRotationTimer) clearTimeout(resumeRotationTimer);
+        resumeRotationTimer = setTimeout(() => {
+          if (globe) {
+            const ctrl = globe.controls();
+            if (ctrl) ctrl.autoRotate = true;
+          }
+        }, 1200);
+      }
 
-    const controls = globe.controls();
-    controls.autoRotate = true;
-    controls.autoRotateSpeed = 0.35;
-    controls.enableDamping = true;
-    globe.renderer().domElement.addEventListener('pointerdown', () => { controls.autoRotate = false; });
+      function initGlobeIfNeeded() {
+        if (globe) return;
+        const t = GLOBE_TEXTURES[state.theme] || GLOBE_TEXTURES.light;
+        globe = Globe()(document.getElementById('globeViz'))
+          .backgroundColor('rgba(0,0,0,0)')
+          .globeImageUrl(t.globe)
+          .bumpImageUrl('https://unpkg.com/three-globe/example/img/earth-topology.png')
+          .showAtmosphere(true)
+          .atmosphereColor(t.atmosphere)
+          .atmosphereAltitude(t.atmosphereAltitude || 0.25)
+          .showGraticules(false)
+          // Animated ripple rings for active/playing station
+          .ringsData([])
+          .ringLat(d => d.lat)
+          .ringLng(d => d.lng)
+          .ringAltitude(0.018)
+          .ringColor(() => (t) => {
+            const isPlaying = !audioEl.paused;
+            const alpha = Math.max(0, (1 - t) * (isPlaying ? 0.95 : 0.72));
+            return `rgba(0, 243, 255, ${alpha})`;
+          })
+          .ringMaxRadius(5.5)
+          .ringPropagationSpeed(3.6)
+          .ringRepeatPeriod(750)
+          // Neon point markers
+          .pointsData([])
+          .pointLat('lat')
+          .pointLng('lng')
+          .pointColor(pointColor)
+          .pointAltitude(d => d.uuid === state.selectedUuid ? 0.04 : (state.favorites.has(d.uuid) ? 0.02 : 0.014))
+          .pointRadius(d => d.uuid === state.selectedUuid ? 0.62 : (state.favorites.has(d.uuid) ? 0.38 : 0.32))
+          .pointResolution(16)
+          .pointsMerge(false)
+          .pointLabel(pointTooltip)
+          .onPointClick(d => selectStation(d.uuid, { fromGlobe: true }))
+          .onPointHover(d => { document.getElementById('globeViz').style.cursor = d ? 'pointer' : 'grab'; });
 
-    const resize = () => {
-      const el = document.querySelector('.panel-right');
-      globe.width(el.clientWidth);
-      globe.height(el.clientHeight);
-    };
-    window.addEventListener('resize', resize);
-    resize();
-  }
+        if (t.bg) globe.backgroundImageUrl(t.bg);
 
-  function setGlobeTheme(theme){
-    if(!globe) return;
-    const t = GLOBE_TEXTURES[theme] || GLOBE_TEXTURES.light;
-    globe.globeImageUrl(t.globe).atmosphereColor(t.atmosphere);
-    globe.backgroundImageUrl(t.bg || '');
-  }
+        globe.pointOfView({ lat: 20, lng: 0, altitude: 2.4 }, 0);
 
-  function pointColor(d){
-    if(d.uuid === state.selectedUuid) return '#ffffff';
-    if(state.favorites.has(d.uuid)) return '#f5a623';
-    return '#3fd0ff';
-  }
-  function pointTooltip(d){
-    const s = d.station;
-    return `<div class="g-tooltip"><b>${escapeHtml(s.name)}</b><span>${escapeHtml(s.country)} · ${escapeHtml(s.genre)}</span></div>`;
-  }
+        const controls = globe.controls();
+        controls.autoRotate = true;
+        controls.autoRotateSpeed = 0.5;
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
 
-  // Only the SUBSET passed into pointsData changes; the underlying point objects
-  // (identified by stationuuid) are created once in ingestPage() and reused here,
-  // so three-globe's keyed data-join updates/reuses existing meshes instead of
-  // recreating them on every filter change.
-  function updateGlobePoints(){
-    if(!globe) return;
-    let list = state.filtered;
-    if(list.length > CONFIG.globeMaxPoints){
-      list = list.slice().sort((a,b)=> b.clickcount - a.clickcount).slice(0, CONFIG.globeMaxPoints);
-    }
-    const pts = list.map(s => pointsMap.get(s.uuid)).filter(Boolean);
-    globe.pointsData(pts);
-  }
+        const domEl = globe.renderer().domElement;
+        domEl.addEventListener('pointerdown', () => {
+          if (resumeRotationTimer) clearTimeout(resumeRotationTimer);
+        });
+        domEl.addEventListener('pointerup', scheduleResumeRotation);
+        domEl.addEventListener('pointercancel', scheduleResumeRotation);
+        domEl.addEventListener('wheel', scheduleResumeRotation, { passive: true });
 
-  function refreshGlobeStyles(){
-    if(!globe) return;
-    globe.pointColor(pointColor)
-      .pointAltitude(d => d.uuid === state.selectedUuid ? 0.035 : 0.012)
-      .pointRadius(d => d.uuid === state.selectedUuid ? 0.55 : 0.28);
-  }
+        const resize = () => {
+          const el = document.querySelector('.panel-right');
+          if (el && globe) {
+            globe.width(el.clientWidth);
+            globe.height(el.clientHeight);
+          }
+        };
+        window.addEventListener('resize', resize);
+        resize();
+      }
 
-  function focusGlobeOn(station){
-    if(!globe) return;
-    globe.controls().autoRotate = false;
-    globe.pointOfView({ lat: station.lat, lng: station.lng, altitude: 1.6 }, 1200);
-  }
+      function setGlobeTheme(theme) {
+        if (!globe) return;
+        const t = GLOBE_TEXTURES[theme] || GLOBE_TEXTURES.light;
+        globe.globeImageUrl(t.globe)
+          .atmosphereColor(t.atmosphere)
+          .atmosphereAltitude(t.atmosphereAltitude || 0.25);
+        globe.backgroundImageUrl(t.bg || '');
+        refreshGlobeStyles();
+        updateGlobeRings();
+      }
 
-  /* ============================ PLAYER ============================ */
-  function selectStation(uuid, opts){
-    opts = opts || {};
-    const pt = pointsMap.get(uuid);
-    if(!pt){ return; }
-    const s = pt.station;
-    state.selectedUuid = uuid;
+      function pointColor(d) {
+        if (d.uuid === state.selectedUuid) return '#ffffff';
+        if (state.favorites.has(d.uuid)) return '#ffb703';
+        return '#00f3ff';
+      }
 
-    npLogo.src = s.favicon || FALLBACK_LOGO;
-    npLogo.onerror = () => { npLogo.onerror=null; npLogo.src = FALLBACK_LOGO; };
-    npName.textContent = s.name;
+      function pointTooltip(d) {
+        const s = d.station;
+        return `<div class="g-tooltip"><b>${escapeHtml(s.name)}</b><span>${escapeHtml(s.country)} · ${escapeHtml(s.genre)}</span></div>`;
+      }
 
-    if(!s.url){
-      setStatus('error', 'No stream URL available');
-    }else{
-      setStatus('loading', 'Connecting…');
-      audioEl.src = s.url;
+      function updateGlobePoints() {
+        if (!globe) return;
+        let list = state.filtered;
+        if (list.length > CONFIG.globeMaxPoints) {
+          list = list.slice().sort((a, b) => b.clickcount - a.clickcount).slice(0, CONFIG.globeMaxPoints);
+        }
+        const pts = list.map(s => pointsMap.get(s.uuid)).filter(Boolean);
+        globe.pointsData(pts);
+      }
+
+      function updateGlobeRings() {
+        if (!globe) return;
+        const activeStation = state.selectedUuid ? (stationsMap.get(state.selectedUuid) || state.allStations.find(st => st.uuid === state.selectedUuid)) : null;
+        if (activeStation && activeStation.hasGeo) {
+          globe.ringsData([activeStation]);
+        } else {
+          globe.ringsData([]);
+        }
+      }
+
+      function refreshGlobeStyles() {
+        if (!globe) return;
+        globe.pointColor(pointColor)
+          .pointAltitude(d => d.uuid === state.selectedUuid ? 0.04 : (state.favorites.has(d.uuid) ? 0.02 : 0.014))
+          .pointRadius(d => d.uuid === state.selectedUuid ? 0.62 : (state.favorites.has(d.uuid) ? 0.38 : 0.32));
+      }
+
+      function focusGlobeOn(station) {
+        if (!globe || !station || station.lat == null || station.lng == null) return;
+        globe.pointOfView({ lat: station.lat, lng: station.lng, altitude: 1.65 }, 1100);
+        scheduleResumeRotation();
+      }
+
+      /* ============================ PLAYER ============================ */
+      function selectStation(uuid, opts) {
+        opts = opts || {};
+        const s = stationsMap.get(uuid) || state.allStations.find(st => st.uuid === uuid);
+        if (!s) { return; }
+        state.selectedUuid = uuid;
+
+        npLogo.src = s.favicon || FALLBACK_LOGO;
+        npLogo.onerror = () => { npLogo.onerror = null; npLogo.src = FALLBACK_LOGO; };
+        npName.textContent = s.name;
+
+        if (!s.url) {
+          setStatus('error', 'No stream URL available');
+        } else {
+          setStatus('loading', 'Connecting…');
+          audioEl.src = s.url;
+          audioEl.volume = state.volume / 100;
+          if (opts.autoplay !== false) {
+            const p = audioEl.play();
+            if (p && p.catch) p.catch(() => setStatus('error', 'Could not play stream (tap play)'));
+          }
+        }
+        playBtn.disabled = false;
+        updatePlayIcon(opts.autoplay === false ? false : true);
+
+        highlightActiveCard(uuid);
+        refreshGlobeStyles();
+        updateGlobePoints();
+        updateGlobeRings();
+        if (!opts.skipFocus && s.hasGeo) focusGlobeOn(s);
+        updateHeaderCounts();
+      }
+
+      function highlightActiveCard(uuid) {
+        cardsGrid.querySelectorAll('.station-card.active').forEach(el => el.classList.remove('active'));
+        const card = cardsGrid.querySelector(`[data-uuid="${cssEscape(uuid)}"]`);
+        if (card) {
+          card.classList.add('active');
+          card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+        cardsGrid.querySelectorAll('.playing-badge').forEach(el => el.remove());
+        if (card && !audioEl.paused) {
+          const badge = document.createElement('div');
+          badge.className = 'playing-badge';
+          badge.innerHTML = '<span class="bar"></span><span class="bar"></span><span class="bar"></span>';
+          card.appendChild(badge);
+        }
+      }
+
+      function setStatus(kind, text) {
+        npStatusDot.className = 'status-dot ' + kind;
+        npSub.textContent = text;
+      }
+      audioEl.addEventListener('waiting', () => setStatus('loading', 'Buffering…'));
+      audioEl.addEventListener('playing', () => {
+        setStatus('live', 'Live');
+        updatePlayIcon(true);
+        highlightActiveCard(state.selectedUuid);
+        updateGlobeRings();
+      });
+      audioEl.addEventListener('pause', () => {
+        updatePlayIcon(false);
+        highlightActiveCard(state.selectedUuid);
+        updateGlobeRings();
+      });
+      audioEl.addEventListener('error', () => setStatus('error', 'Stream unavailable — try another station'));
+      audioEl.addEventListener('stalled', () => setStatus('loading', 'Reconnecting…'));
+
+      function updatePlayIcon(isPlaying) {
+        playIcon.innerHTML = isPlaying
+          ? '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>'
+          : '<path d="M8 5v14l11-7z"/>';
+      }
+
+      playBtn.addEventListener('click', () => {
+        if (!state.selectedUuid) return;
+        if (audioEl.paused) audioEl.play().catch(() => setStatus('error', 'Could not play stream'));
+        else audioEl.pause();
+      });
+
+      volumeSlider.value = state.volume;
       audioEl.volume = state.volume / 100;
-      if(opts.autoplay !== false){
-        const p = audioEl.play();
-        if(p && p.catch) p.catch(()=> setStatus('error','Could not play stream (tap play)'));
-      }
-    }
-    playBtn.disabled = false;
-    updatePlayIcon(opts.autoplay === false ? false : true);
+      volumeSlider.addEventListener('input', () => {
+        state.volume = Number(volumeSlider.value);
+        audioEl.volume = state.volume / 100;
+        localStorage.setItem('gr_volume', state.volume);
+      });
 
-    highlightActiveCard(uuid);
-    refreshGlobeStyles();
-    updateGlobePoints();
-    if(!opts.skipFocus) focusGlobeOn(s);
-    updateHeaderCounts();
-  }
+      /* ============================ FILTER UI EVENTS ============================ */
+      countryFilter.addEventListener('change', () => { state.filters.country = countryFilter.value; renderFacets(); applyFilters(); });
+      genreFilter.addEventListener('change', () => { state.filters.genre = genreFilter.value; renderFacets(); applyFilters(); });
+      favToggle.addEventListener('click', () => {
+        state.filters.favoritesOnly = !state.filters.favoritesOnly;
+        favToggle.classList.toggle('active', state.filters.favoritesOnly);
+        renderFacets();
+        applyFilters();
+      });
+      let searchDebounce;
+      searchInput.addEventListener('input', () => {
+        clearTimeout(searchDebounce);
+        searchDebounce = setTimeout(() => {
+          state.filters.search = searchInput.value.trim();
+          renderFacets();
+          applyFilters();
+        }, 150);
+      });
 
-  function highlightActiveCard(uuid){
-    cardsGrid.querySelectorAll('.station-card.active').forEach(el => el.classList.remove('active'));
-    const card = cardsGrid.querySelector(`[data-uuid="${cssEscape(uuid)}"]`);
-    if(card){
-      card.classList.add('active');
-      card.scrollIntoView({ block:'nearest', behavior:'smooth' });
-    }
-    cardsGrid.querySelectorAll('.playing-badge').forEach(el => el.remove());
-    if(card && !audioEl.paused){
-      const badge = document.createElement('div');
-      badge.className = 'playing-badge';
-      badge.innerHTML = '<span class="bar"></span><span class="bar"></span><span class="bar"></span>';
-      card.appendChild(badge);
-    }
-  }
+      /* ============================ SLEEP TIMER ============================ */
+      sleepBtn.addEventListener('click', (e) => { e.stopPropagation(); sleepMenu.classList.toggle('open'); });
+      document.addEventListener('click', () => sleepMenu.classList.remove('open'));
+      sleepMenu.addEventListener('click', (e) => e.stopPropagation());
 
-  function setStatus(kind, text){
-    npStatusDot.className = 'status-dot ' + kind;
-    npSub.textContent = text;
-  }
-  audioEl.addEventListener('waiting', () => setStatus('loading','Buffering…'));
-  audioEl.addEventListener('playing', () => { setStatus('live','Live'); updatePlayIcon(true); highlightActiveCard(state.selectedUuid); });
-  audioEl.addEventListener('pause', () => { updatePlayIcon(false); highlightActiveCard(state.selectedUuid); });
-  audioEl.addEventListener('error', () => setStatus('error','Stream unavailable — try another station'));
-  audioEl.addEventListener('stalled', () => setStatus('loading','Reconnecting…'));
-
-  function updatePlayIcon(isPlaying){
-    playIcon.innerHTML = isPlaying
-      ? '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>'
-      : '<path d="M8 5v14l11-7z"/>';
-  }
-
-  playBtn.addEventListener('click', () => {
-    if(!state.selectedUuid) return;
-    if(audioEl.paused) audioEl.play().catch(()=> setStatus('error','Could not play stream'));
-    else audioEl.pause();
-  });
-
-  volumeSlider.value = state.volume;
-  audioEl.volume = state.volume/100;
-  volumeSlider.addEventListener('input', () => {
-    state.volume = Number(volumeSlider.value);
-    audioEl.volume = state.volume/100;
-    localStorage.setItem('gr_volume', state.volume);
-  });
-
-  /* ============================ FILTER UI EVENTS ============================ */
-  countryFilter.addEventListener('change', () => { state.filters.country = countryFilter.value; renderFacets(); applyFilters(); });
-  genreFilter.addEventListener('change', () => { state.filters.genre = genreFilter.value; renderFacets(); applyFilters(); });
-  favToggle.addEventListener('click', () => {
-    state.filters.favoritesOnly = !state.filters.favoritesOnly;
-    favToggle.classList.toggle('active', state.filters.favoritesOnly);
-    renderFacets();
-    applyFilters();
-  });
-  let searchDebounce;
-  searchInput.addEventListener('input', () => {
-    clearTimeout(searchDebounce);
-    searchDebounce = setTimeout(() => {
-      state.filters.search = searchInput.value.trim();
-      renderFacets();
-      applyFilters();
-    }, 150);
-  });
-
-  /* ============================ SLEEP TIMER ============================ */
-  sleepBtn.addEventListener('click', (e) => { e.stopPropagation(); sleepMenu.classList.toggle('open'); });
-  document.addEventListener('click', () => sleepMenu.classList.remove('open'));
-  sleepMenu.addEventListener('click', (e) => e.stopPropagation());
-
-  sleepMenu.querySelectorAll('button').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const min = Number(btn.getAttribute('data-min'));
-      sleepMenu.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
-      clearTimeout(state.sleepTimeout);
-      clearInterval(state.sleepInterval);
-      if(min === 0){
-        state.sleepEndsAt = null;
-        sleepLabel.textContent = 'Sleep';
-        sleepRemain.textContent = '';
-      }else{
-        btn.classList.add('active');
-        state.sleepEndsAt = Date.now() + min*60000;
-        sleepLabel.textContent = `Sleep (${min}m)`;
-        state.sleepTimeout = setTimeout(() => {
-          audioEl.pause();
-          sleepLabel.textContent = 'Sleep';
-          sleepRemain.textContent = '';
-          setStatus('', 'Playback stopped — sleep timer');
+      sleepMenu.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const min = Number(btn.getAttribute('data-min'));
+          sleepMenu.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+          clearTimeout(state.sleepTimeout);
           clearInterval(state.sleepInterval);
-        }, min*60000);
-        state.sleepInterval = setInterval(updateSleepRemain, 1000);
-        updateSleepRemain();
+          if (min === 0) {
+            state.sleepEndsAt = null;
+            sleepLabel.textContent = 'Sleep';
+            sleepRemain.textContent = '';
+          } else {
+            btn.classList.add('active');
+            state.sleepEndsAt = Date.now() + min * 60000;
+            sleepLabel.textContent = `Sleep (${min}m)`;
+            state.sleepTimeout = setTimeout(() => {
+              audioEl.pause();
+              sleepLabel.textContent = 'Sleep';
+              sleepRemain.textContent = '';
+              setStatus('', 'Playback stopped — sleep timer');
+              clearInterval(state.sleepInterval);
+            }, min * 60000);
+            state.sleepInterval = setInterval(updateSleepRemain, 1000);
+            updateSleepRemain();
+          }
+          sleepMenu.classList.remove('open');
+        });
+      });
+      function updateSleepRemain() {
+        if (!state.sleepEndsAt) { sleepRemain.textContent = ''; return; }
+        const remain = Math.max(0, state.sleepEndsAt - Date.now());
+        const m = Math.floor(remain / 60000), s = Math.floor((remain % 60000) / 1000);
+        sleepRemain.textContent = `⏾ ${m}:${String(s).padStart(2, '0')}`;
       }
-      sleepMenu.classList.remove('open');
-    });
-  });
-  function updateSleepRemain(){
-    if(!state.sleepEndsAt){ sleepRemain.textContent=''; return; }
-    const remain = Math.max(0, state.sleepEndsAt - Date.now());
-    const m = Math.floor(remain/60000), s = Math.floor((remain%60000)/1000);
-    sleepRemain.textContent = `⏾ ${m}:${String(s).padStart(2,'0')}`;
-  }
 
-  /* ============================ COMMAND PALETTE ============================ */
-  function openPalette(){
-    cmdOverlay.classList.remove('hidden');
-    cmdInput.value = '';
-    cmdInput.focus();
-    renderPaletteResults('');
-  }
-  function closePalette(){ cmdOverlay.classList.add('hidden'); }
+      /* ============================ COMMAND PALETTE ============================ */
+      function openPalette() {
+        cmdOverlay.classList.remove('hidden');
+        cmdInput.value = '';
+        cmdInput.focus();
+        renderPaletteResults('');
+      }
+      function closePalette() { cmdOverlay.classList.add('hidden'); }
 
-  let paletteSel = 0, paletteResults = [];
-  function renderPaletteResults(q){
-    const query = q.trim().toLowerCase();
-    paletteResults = (!query ? state.allStations.slice(0,50) : state.allStations.filter(s => {
-      const hay = (s.name + ' ' + s.country + ' ' + s.tagsList.join(' ')).toLowerCase();
-      return hay.includes(query);
-    }).slice(0,50));
-    paletteSel = 0;
-    if(paletteResults.length === 0){
-      cmdList.innerHTML = `<div class="cmd-empty">No stations found</div>`;
-      return;
-    }
-    cmdList.innerHTML = paletteResults.map((s,i) => `
-      <div class="cmd-item${i===0?' sel':''}" data-idx="${i}">
-        <img src="${s.favicon||FALLBACK_LOGO}" onerror="this.onerror=null;this.src='${FALLBACK_LOGO}'" />
+      let paletteSel = 0, paletteResults = [];
+      function renderPaletteResults(q) {
+        const query = q.trim().toLowerCase();
+        paletteResults = (!query ? state.allStations.slice(0, 50) : state.allStations.filter(s => {
+          const hay = (s.name + ' ' + s.country + ' ' + s.tagsList.join(' ')).toLowerCase();
+          return hay.includes(query);
+        }).slice(0, 50));
+        paletteSel = 0;
+        if (paletteResults.length === 0) {
+          cmdList.innerHTML = `<div class="cmd-empty">No stations found</div>`;
+          return;
+        }
+        cmdList.innerHTML = paletteResults.map((s, i) => `
+      <div class="cmd-item${i === 0 ? ' sel' : ''}" data-idx="${i}">
+        <img src="${s.favicon || FALLBACK_LOGO}" onerror="this.onerror=null;this.src='${FALLBACK_LOGO}'" />
         <div>
           <div class="ci-name">${escapeHtml(s.name)}</div>
           <div class="ci-sub">${escapeHtml(s.country)} · ${escapeHtml(s.genre)}</div>
         </div>
       </div>`).join('');
-  }
-  function paletteChoose(idx){
-    const s = paletteResults[idx];
-    if(!s) return;
-    state.filters = { country:'all', genre:'all', favoritesOnly:false, search:'' };
-    searchInput.value = '';
-    favToggle.classList.remove('active');
-    renderFacets();
-    applyFilters();
-    selectStation(s.uuid, { fromGlobe:false });
-    closePalette();
-  }
-  cmdList.addEventListener('click', e => {
-    const item = e.target.closest('.cmd-item');
-    if(item) paletteChoose(Number(item.getAttribute('data-idx')));
-  });
-  cmdInput.addEventListener('input', () => renderPaletteResults(cmdInput.value));
-  cmdInput.addEventListener('keydown', e => {
-    if(e.key === 'ArrowDown'){ e.preventDefault(); paletteSel = Math.min(paletteSel+1, paletteResults.length-1); paintSel(); }
-    else if(e.key === 'ArrowUp'){ e.preventDefault(); paletteSel = Math.max(paletteSel-1, 0); paintSel(); }
-    else if(e.key === 'Enter'){ e.preventDefault(); paletteChoose(paletteSel); }
-    else if(e.key === 'Escape'){ closePalette(); }
-  });
-  function paintSel(){
-    cmdList.querySelectorAll('.cmd-item').forEach((el,i) => el.classList.toggle('sel', i===paletteSel));
-    const sel = cmdList.querySelector('.cmd-item.sel');
-    if(sel) sel.scrollIntoView({ block:'nearest' });
-  }
-  cmdOverlay.addEventListener('click', e => { if(e.target === cmdOverlay) closePalette(); });
+      }
+      function paletteChoose(idx) {
+        const s = paletteResults[idx];
+        if (!s) return;
+        state.filters = { country: 'all', genre: 'all', favoritesOnly: false, search: '' };
+        searchInput.value = '';
+        favToggle.classList.remove('active');
+        renderFacets();
+        applyFilters();
+        selectStation(s.uuid, { fromGlobe: false });
+        closePalette();
+      }
+      cmdList.addEventListener('click', e => {
+        const item = e.target.closest('.cmd-item');
+        if (item) paletteChoose(Number(item.getAttribute('data-idx')));
+      });
+      cmdInput.addEventListener('input', () => renderPaletteResults(cmdInput.value));
+      cmdInput.addEventListener('keydown', e => {
+        if (e.key === 'ArrowDown') { e.preventDefault(); paletteSel = Math.min(paletteSel + 1, paletteResults.length - 1); paintSel(); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); paletteSel = Math.max(paletteSel - 1, 0); paintSel(); }
+        else if (e.key === 'Enter') { e.preventDefault(); paletteChoose(paletteSel); }
+        else if (e.key === 'Escape') { closePalette(); }
+      });
+      function paintSel() {
+        cmdList.querySelectorAll('.cmd-item').forEach((el, i) => el.classList.toggle('sel', i === paletteSel));
+        const sel = cmdList.querySelector('.cmd-item.sel');
+        if (sel) sel.scrollIntoView({ block: 'nearest' });
+      }
+      cmdOverlay.addEventListener('click', e => { if (e.target === cmdOverlay) closePalette(); });
 
-  window.addEventListener('keydown', e => {
-    const isMeta = e.metaKey || e.ctrlKey;
-    if(isMeta && e.key.toLowerCase() === 'k'){
-      e.preventDefault();
-      cmdOverlay.classList.contains('hidden') ? openPalette() : closePalette();
-    }else if(e.key === 'Escape' && !cmdOverlay.classList.contains('hidden')){
-      closePalette();
-    }
-  });
-  document.getElementById('kbdHint').textContent = /Mac|iPod|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K';
+      window.addEventListener('keydown', e => {
+        const isMeta = e.metaKey || e.ctrlKey;
+        if (isMeta && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          cmdOverlay.classList.contains('hidden') ? openPalette() : closePalette();
+        } else if (e.key === 'Escape' && !cmdOverlay.classList.contains('hidden')) {
+          closePalette();
+        }
+      });
+      document.getElementById('kbdHint').textContent = /Mac|iPod|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K';
 
-  /* ============================ INIT ============================ */
-  async function init(){
-    updateLoadProgress(false, false);
-    try{
-      await loadAllStations();
-      if(state.allStations.length === 0){
-        cardsGrid.innerHTML = `<div class="error-state">
+      /* ============================ INIT ============================ */
+      async function init() {
+        updateLoadProgress(false, false);
+        try {
+          await loadAllStations();
+          if (state.allStations.length === 0) {
+            cardsGrid.innerHTML = `<div class="error-state">
           No playable stations were returned by the Radio Browser API.<br/>
           <button class="retry-btn" id="retryBtn">Retry</button>
         </div>`;
-        document.getElementById('retryBtn').addEventListener('click', () => location.reload());
-      }
-    }catch(err){
-      if(state.allStations.length === 0){
-        cardsGrid.innerHTML = `<div class="error-state">
+            document.getElementById('retryBtn').addEventListener('click', () => location.reload());
+          }
+        } catch (err) {
+          if (state.allStations.length === 0) {
+            cardsGrid.innerHTML = `<div class="error-state">
           Couldn't load stations from Radio Browser.<br/>
-          <span style="color:#c02b30">${escapeHtml(err.message||'Network error')}</span><br/>
+          <span style="color:#c02b30">${escapeHtml(err.message || 'Network error')}</span><br/>
           <button class="retry-btn" id="retryBtn">Retry</button>
         </div>`;
-        document.getElementById('retryBtn').addEventListener('click', () => location.reload());
+            document.getElementById('retryBtn').addEventListener('click', () => location.reload());
+          }
+        }
       }
-    }
-  }
 
-  init();
-})();
-</script>
+      init();
+    })();
+  </script>
 </body>
+
 </html>
