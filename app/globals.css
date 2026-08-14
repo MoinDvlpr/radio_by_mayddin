@@ -255,6 +255,177 @@ html[data-theme="light"] .panel-right::before {
   backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); box-shadow:0 4px 16px rgba(0,0,0,0.2);
 }
 
+/* ---------- LIVE LOCATION CARD ON GLOBE ---------- */
+.globe-location-card {
+  position: absolute;
+  top: 70px;
+  right: 16px;
+  width: 250px;
+  max-width: calc(100% - 32px);
+  background: var(--overlay-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--overlay-border);
+  border-radius: 12px;
+  padding: 11px 13px;
+  color: var(--overlay-fg);
+  z-index: 6;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35), 0 0 20px rgba(0, 243, 255, 0.15);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  pointer-events: auto;
+  animation: slide-in-card 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes slide-in-card {
+  from { opacity: 0; transform: translateY(-10px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.glc-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #00f3ff;
+  text-transform: uppercase;
+}
+.glc-pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #00f3ff;
+  box-shadow: 0 0 8px #00f3ff, 0 0 12px rgba(0, 243, 255, 0.8);
+  animation: glc-pulse 1.2s infinite ease-in-out;
+}
+@keyframes glc-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.4); opacity: 0.6; }
+}
+.glc-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.glc-flag {
+  font-size: 26px;
+  line-height: 1;
+  flex: 0 0 auto;
+}
+.glc-title-wrap {
+  min-width: 0;
+  flex: 1;
+}
+.glc-country {
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--overlay-fg);
+}
+.glc-station {
+  font-size: 11.5px;
+  color: var(--overlay-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 1px;
+}
+.glc-details {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 10px;
+  padding-top: 6px;
+  border-top: 1px solid var(--overlay-border);
+  color: var(--overlay-muted);
+}
+.glc-tag {
+  background: var(--accent-soft);
+  color: var(--accent);
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.glc-coords {
+  font-variant-numeric: tabular-nums;
+  font-size: 10px;
+  opacity: 0.85;
+}
+
+/* ---------- 3D GLOBE FLOATING PIN TAG ---------- */
+.g-marker-beacon {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+  will-change: transform;
+}
+.gmb-pulse {
+  position: absolute;
+  bottom: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(0, 243, 255, 0.35);
+  border: 2px solid #00f3ff;
+  box-shadow: 0 0 16px #00f3ff;
+  animation: beacon-ripple 1.4s cubic-bezier(0, 0.2, 0.8, 1) infinite;
+  transform: translate(-50%, 50%);
+  left: 50%;
+}
+.gmb-core {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 8px #ffffff, 0 0 14px #00f3ff;
+  z-index: 2;
+  margin-bottom: 6px;
+}
+.gmb-tag {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(7, 16, 38, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(0, 243, 255, 0.45);
+  border-radius: 20px;
+  padding: 4px 10px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45), 0 0 15px rgba(0, 243, 255, 0.3);
+  white-space: nowrap;
+  animation: beacon-float 2s ease-in-out infinite alternate;
+}
+.gmb-flag {
+  font-size: 14px;
+  line-height: 1;
+}
+.gmb-name {
+  font-size: 11px;
+  font-weight: 700;
+  color: #f0f8ff;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@keyframes beacon-ripple {
+  0% { transform: translate(-50%, 50%) scale(0.3); opacity: 1; }
+  100% { transform: translate(-50%, 50%) scale(2.2); opacity: 0; }
+}
+@keyframes beacon-float {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-4px); }
+}
+
 .g-tooltip{
   font-family:'Inter',sans-serif; background:#fff; color:#0a0a0a; padding:8px 10px; border-radius:8px;
   box-shadow:0 6px 20px rgba(0,0,0,.25); font-size:12px; max-width:200px; line-height:1.4;

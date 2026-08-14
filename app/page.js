@@ -145,28 +145,117 @@ export default function Page() {
       return true;
     }
 
+    const COUNTRY_COORDS = {
+      AD: [42.5, 1.5], AE: [24, 54], AF: [33, 65], AG: [17.05, -61.8], AI: [18.25, -63.17],
+      AL: [41, 20], AM: [40, 45], AO: [-12.5, 18.5], AR: [-34.6, -58.4], AS: [-14.33, -170],
+      AT: [47.5, 14.5], AU: [-25.27, 133.77], AW: [12.5, -69.97], AZ: [40.5, 47.5],
+      BA: [44, 18], BB: [13.17, -59.55], BD: [23.7, 90.35], BE: [50.85, 4.35],
+      BF: [12.37, -1.52], BG: [42.7, 23.32], BH: [26, 50.55], BI: [-3.38, 29.36],
+      BJ: [6.5, 2.6], BM: [32.33, -64.75], BN: [4.93, 114.95], BO: [-16.5, -68.15],
+      BR: [-14.23, -51.92], BS: [25.08, -77.35], BT: [27.5, 90.5], BW: [-24.65, 25.9],
+      BY: [53.9, 27.57], BZ: [17.25, -88.77], CA: [56.13, -106.35], CD: [-4.33, 15.3],
+      CF: [4.37, 18.58], CG: [-4.27, 15.28], CH: [46.8, 8.23], CI: [7.54, -5.55],
+      CL: [-35.67, -71.54], CM: [3.87, 11.52], CN: [35.86, 104.2], CO: [4.57, -74.3],
+      CR: [9.93, -84.08], CU: [21.52, -77.78], CV: [14.92, -23.52], CY: [35.17, 33.37],
+      CZ: [49.82, 15.47], DE: [51.16, 10.45], DJ: [11.58, 43.15], DK: [56.26, 9.5],
+      DM: [15.42, -61.37], DO: [18.73, -70.16], DZ: [28.03, 1.66], EC: [-1.83, -78.18],
+      EE: [58.59, 25.01], EG: [26.82, 30.8], ER: [15.33, 38.93], ES: [40.46, -3.75],
+      ET: [9.14, 40.49], FI: [61.92, 25.75], FJ: [-17.71, 178.06], FM: [7.42, 150.55],
+      FR: [46.22, 2.21], GA: [-0.8, 11.6], GB: [55.37, -3.43], GD: [12.12, -61.68],
+      GE: [42.31, 43.35], GH: [7.95, -1.03], GL: [71.7, -42.6], GM: [13.44, -15.31],
+      GN: [9.94, -9.7], GQ: [1.65, 10.27], GR: [39.07, 21.82], GT: [15.78, -90.23],
+      GU: [13.44, 144.79], GW: [11.8, -15.18], GY: [4.86, -58.93], HN: [15.2, -86.24],
+      HR: [45.1, 15.2], HT: [18.97, -72.28], HU: [47.16, 19.5], ID: [-0.78, 113.92],
+      IE: [53.14, -7.69], IL: [31.04, 34.85], IN: [20.59, 78.96], IQ: [33.22, 43.68],
+      IR: [32.42, 53.68], IS: [64.96, -19.02], IT: [41.87, 12.56], JM: [18.11, -77.3],
+      JO: [30.58, 36.23], JP: [36.2, 138.25], KE: [-0.02, 37.9], KG: [41.2, 74.76],
+      KH: [12.56, 104.99], KI: [-3.37, -168.73], KM: [-11.88, 43.87], KN: [17.36, -62.78],
+      KP: [40.34, 127.51], KR: [35.9, 127.76], KW: [29.31, 47.48], KY: [19.51, -80.57],
+      KZ: [48.01, 66.92], LA: [19.85, 102.5], LB: [33.85, 35.86], LC: [13.9, -60.98],
+      LI: [47.16, 9.55], LK: [7.87, 80.77], LR: [6.43, -9.43], LS: [-29.61, 28.23],
+      LT: [55.17, 23.88], LU: [49.81, 6.13], LV: [56.88, 24.6], LY: [26.33, 17.23],
+      MA: [31.79, -7.09], MC: [43.73, 7.42], MD: [47.41, 28.37], ME: [42.7, 19.37],
+      MG: [-18.76, 46.87], MH: [7.13, 171.18], MK: [41.6, 21.74], ML: [17.57, -3.99],
+      MM: [21.91, 95.95], MN: [46.86, 103.85], MO: [22.19, 113.54], MP: [15.1, 145.75],
+      MQ: [14.64, -61.02], MR: [21, -10.94], MS: [16.74, -62.19], MT: [35.93, 14.37],
+      MU: [-20.34, 57.55], MV: [3.2, 73.22], MW: [-13.25, 34.3], MX: [23.63, -102.55],
+      MY: [4.21, 101.97], MZ: [-18.66, 35.53], NA: [-22.95, 18.49], NC: [-20.9, 165.61],
+      NE: [17.6, 8.08], NF: [-29.04, 167.95], NG: [9.08, 8.67], NI: [12.86, -85.2],
+      NL: [52.13, 5.29], NO: [60.47, 8.46], NP: [28.39, 84.12], NR: [-0.52, 166.93],
+      NU: [-19.05, -169.86], NZ: [-40.9, 174.88], OM: [21.51, 55.92], PA: [8.53, -80.78],
+      PE: [-9.19, -75.01], PF: [-17.68, -149.4], PG: [-6.31, 143.95], PH: [12.88, 121.77],
+      PK: [30.37, 69.34], PL: [51.91, 19.14], PR: [18.22, -66.59], PS: [31.95, 35.23],
+      PT: [39.39, -8.22], PW: [7.51, 134.58], PY: [-23.44, -58.44], QA: [25.35, 51.18],
+      RE: [-21.11, 55.53], RO: [45.94, 24.96], RS: [44.01, 21], RU: [61.52, 105.31],
+      RW: [-1.94, 29.87], SA: [23.88, 45.07], SB: [-9.64, 160.15], SC: [-4.67, 55.49],
+      SD: [12.86, 30.21], SE: [60.12, 18.64], SG: [1.35, 103.82], SI: [46.15, 14.99],
+      SK: [48.66, 19.69], SL: [8.46, -11.77], SM: [43.94, 12.45], SN: [14.49, -14.45],
+      SO: [5.15, 46.19], SR: [3.91, -56.02], SS: [6.87, 31.3], ST: [0.18, 6.61],
+      SV: [13.79, -88.89], SX: [18.04, -63.05], SY: [34.8, 38.99], SZ: [-26.52, 31.46],
+      TC: [21.69, -71.79], TD: [15.45, 18.73], TG: [8.61, 0.82], TH: [15.87, 100.99],
+      TJ: [38.86, 71.27], TK: [-9.2, -171.84], TL: [-8.87, 125.72], TM: [38.96, 59.55],
+      TN: [33.88, 9.53], TO: [-21.17, -175.19], TR: [38.96, 35.24], TT: [10.69, -61.22],
+      TV: [-7.1, 177.64], TW: [23.69, 120.96], TZ: [-6.36, 34.88], UA: [48.37, 31.16],
+      UG: [1.37, 32.29], US: [37.09, -95.71], UY: [-32.52, -55.76], UZ: [41.37, 64.58],
+      VA: [41.9, 12.45], VC: [13.25, -61.2], VE: [6.42, -66.58], VG: [18.42, -64.63],
+      VI: [18.33, -64.89], VN: [14.05, 108.27], VU: [-15.37, 166.95], WS: [-13.75, -172.1],
+      YE: [15.55, 48.51], ZA: [-30.55, 22.93], ZM: [-13.13, 27.84], ZW: [-19.01, 29.15]
+    };
+
+    function getCountryFlag(code) {
+      if (!code || typeof code !== 'string' || code.length !== 2) return '🌐';
+      const c = code.toUpperCase();
+      try {
+        const codePoints = [...c].map(char => 127397 + char.charCodeAt(0));
+        return String.fromCodePoint(...codePoints);
+      } catch (e) {
+        return '🌐';
+      }
+    }
+
+    function getStationCoordinates(s) {
+      const lat = Number(s.geo_lat);
+      const lng = Number(s.geo_long);
+      const hasExact = Number.isFinite(lat) && Number.isFinite(lng)
+        && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180
+        && !(Math.abs(lat) < 0.001 && Math.abs(lng) < 0.001);
+
+      if (hasExact) {
+        return { lat, lng, isExact: true };
+      }
+
+      const code = (s.countrycode || '').toUpperCase().trim();
+      if (code && COUNTRY_COORDS[code]) {
+        const [cLat, cLng] = COUNTRY_COORDS[code];
+        const hash = (s.stationuuid || s.name || '').split('').reduce((acc, c) => acc + c.charCodeAt(0), 0);
+        const offsetLat = ((hash % 100) - 50) * 0.03;
+        const offsetLng = (((hash * 13) % 100) - 50) * 0.03;
+        return { lat: cLat + offsetLat, lng: cLng + offsetLng, isExact: false };
+      }
+
+      return { lat: 25.0, lng: 15.0, isExact: false };
+    }
+
     function normalize(s) {
       const tags = (s.tags || '').split(',').map(t => t.trim()).filter(Boolean);
       const genre = tags[0] ? tags[0].replace(/\b\w/g, c => c.toUpperCase()) : 'General';
-      const lat = Number(s.geo_lat);
-      const lng = Number(s.geo_long);
-      const hasGeo = Number.isFinite(lat) && Number.isFinite(lng)
-        && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180
-        && !(Math.abs(lat) < 0.001 && Math.abs(lng) < 0.001);
+      const coords = getStationCoordinates(s);
+      const countryFlag = getCountryFlag(s.countrycode);
       return {
         uuid: s.stationuuid,
         name: (s.name && s.name.trim()) || 'Untitled Station',
         country: (s.country && s.country.trim()) || 'Unknown',
         countrycode: s.countrycode || '',
+        countryFlag,
         tagsList: tags.length ? tags : ['General'],
         genre,
         favicon: (s.favicon && /^https?:\/\//i.test(s.favicon)) ? s.favicon : '',
         url: s.url_resolved || s.url,
         codec: (s.codec || '').toUpperCase(),
         bitrate: s.bitrate || 0,
-        lat: hasGeo ? lat : null,
-        lng: hasGeo ? lng : null,
-        hasGeo,
+        lat: coords.lat,
+        lng: coords.lng,
+        hasGeo: true,
         votes: s.votes || 0,
         clickcount: s.clickcount || 0,
         language: s.language || ''
@@ -427,6 +516,24 @@ export default function Page() {
         .ringMaxRadius(5.5)
         .ringPropagationSpeed(3.6)
         .ringRepeatPeriod(750)
+        // Floating 3D beacon pin for active station
+        .htmlElementsData([])
+        .htmlLat(d => d.lat)
+        .htmlLng(d => d.lng)
+        .htmlAltitude(0.035)
+        .htmlElement(d => {
+          const el = document.createElement('div');
+          el.className = 'g-marker-beacon';
+          el.innerHTML = `
+            <div class="gmb-pulse"></div>
+            <div class="gmb-core"></div>
+            <div class="gmb-tag">
+              <span class="gmb-flag">${d.countryFlag || '🌐'}</span>
+              <span class="gmb-name">${escapeHtml(d.name)}</span>
+            </div>
+          `;
+          return el;
+        })
         // Neon point markers
         .pointsData([])
         .pointLat('lat')
@@ -505,8 +612,39 @@ export default function Page() {
       const activeStation = state.selectedUuid ? (stationsMap.get(state.selectedUuid) || state.allStations.find(st => st.uuid === state.selectedUuid)) : null;
       if (activeStation && activeStation.hasGeo) {
         globe.ringsData([activeStation]);
+        if (globe.htmlElementsData) {
+          globe.htmlElementsData([activeStation]);
+        }
       } else {
         globe.ringsData([]);
+        if (globe.htmlElementsData) {
+          globe.htmlElementsData([]);
+        }
+      }
+    }
+
+    function updateGlobeLocationCard(s) {
+      const card = document.getElementById('globeLocationCard');
+      if (!card) return;
+      if (!s) {
+        card.style.display = 'none';
+        return;
+      }
+      card.style.display = 'flex';
+      const flagEl = document.getElementById('glcFlag');
+      const countryEl = document.getElementById('glcCountry');
+      const stationEl = document.getElementById('glcStation');
+      const genreEl = document.getElementById('glcGenre');
+      const coordsEl = document.getElementById('glcCoords');
+
+      if (flagEl) flagEl.textContent = s.countryFlag || getCountryFlag(s.countrycode);
+      if (countryEl) countryEl.textContent = s.country || 'Global Station';
+      if (stationEl) stationEl.textContent = s.name || 'Radio Station';
+      if (genreEl) genreEl.textContent = s.genre || 'General';
+      if (coordsEl) {
+        const latStr = s.lat != null ? `${Math.abs(s.lat).toFixed(1)}°${s.lat >= 0 ? 'N' : 'S'}` : '';
+        const lngStr = s.lng != null ? `${Math.abs(s.lng).toFixed(1)}°${s.lng >= 0 ? 'E' : 'W'}` : '';
+        coordsEl.textContent = latStr && lngStr ? `${latStr}, ${lngStr}` : 'Global Broadcast';
       }
     }
 
@@ -519,7 +657,7 @@ export default function Page() {
 
     function focusGlobeOn(station) {
       if (!globe || !station || station.lat == null || station.lng == null) return;
-      globe.pointOfView({ lat: station.lat, lng: station.lng, altitude: 1.65 }, 1100);
+      globe.pointOfView({ lat: station.lat, lng: station.lng, altitude: 1.5 }, 700);
       scheduleResumeRotation();
     }
 
@@ -532,6 +670,8 @@ export default function Page() {
       npLogo.src = s.favicon || FALLBACK_LOGO;
       npLogo.onerror = () => { npLogo.onerror = null; npLogo.src = FALLBACK_LOGO; };
       npName.textContent = s.name;
+
+      updateGlobeLocationCard(s);
 
       if (!s.url) {
         setStatus('error', 'No stream URL available');
@@ -854,6 +994,23 @@ export default function Page() {
               <div className="legend-item"><span className="legend-dot active"></span>Now Playing</div>
             </div>
           </div>
+
+          {/* Live Station Location Card on the Globe Side */}
+          <div className="globe-location-card" id="globeLocationCard" style={{ display: 'none' }}>
+            <div className="glc-badge"><span className="glc-pulse-dot"></span> LIVE FROM</div>
+            <div className="glc-header">
+              <span className="glc-flag" id="glcFlag">🌐</span>
+              <div className="glc-title-wrap">
+                <div className="glc-country" id="glcCountry">Select Station</div>
+                <div className="glc-station" id="glcStation">—</div>
+              </div>
+            </div>
+            <div className="glc-details">
+              <span className="glc-tag" id="glcGenre">Live Radio</span>
+              <span className="glc-coords" id="glcCoords">0.0°N, 0.0°E</span>
+            </div>
+          </div>
+
           <div className="globe-hint">Drag to rotate · scroll to zoom · click a marker to play</div>
         </section>
       </main>
