@@ -12,13 +12,13 @@ export default function Page() {
     window.__radioAppInitialized = true;
 
     const CONFIG = {
-      mirrors: ['de1.api.radio-browser.info','de2.api.radio-browser.info','at1.api.radio-browser.info','nl1.api.radio-browser.info'],
+      mirrors: ['de1.api.radio-browser.info', 'de2.api.radio-browser.info', 'at1.api.radio-browser.info', 'nl1.api.radio-browser.info'],
       topClickCount: 500,
       maxRetries: 3,
       globeMaxPoints: 4000
     };
 
-    const KNOWN_CODECS = new Set(['MP3','AAC','AAC+','AACP','OGG','VORBIS','OGG VORBIS','FLAC','OPUS','WMA','MP4A','MPEG']);
+    const KNOWN_CODECS = new Set(['MP3', 'AAC', 'AAC+', 'AACP', 'OGG', 'VORBIS', 'OGG VORBIS', 'FLAC', 'OPUS', 'WMA', 'MP4A', 'MPEG']);
 
     const sleepMs = ms => new Promise(r => setTimeout(r, ms));
 
@@ -29,6 +29,7 @@ export default function Page() {
       favorites: new Set(safeJsonParse(localStorage.getItem('gr_favorites'), [])),
       selectedUuid: null,
       volume: clampNum(Number(localStorage.getItem('gr_volume')), 0, 100, 70),
+      activeMobileView: 'stations',
       sleepTimeout: null,
       sleepInterval: null,
       sleepEndsAt: null,
@@ -61,6 +62,7 @@ export default function Page() {
     let paletteResults = [];
 
     const $ = sel => document.querySelector(sel);
+    const mainLayout = $('#mainLayout');
     const cardsGrid = $('#cardsGrid');
     const cardsScroll = $('#cardsScroll');
     const countNum = $('#countNum');
@@ -81,6 +83,8 @@ export default function Page() {
     const npSub = $('#npSub');
     const npStatusDot = $('#npStatusDot');
     const volumeSlider = $('#volumeSlider');
+    const volBtn = $('#volBtn');
+    const volIcon = $('#volIcon');
     const globeCountEl = $('#globeCount');
     const sleepBtn = $('#sleepBtn');
     const sleepMenu = $('#sleepMenu');
@@ -390,7 +394,7 @@ export default function Page() {
             <svg viewBox="0 0 24 24"><path d="M12 21s-6.7-4.35-9.3-8.1C.8 9.9 1.9 6 5.2 5c2-.6 3.9.2 4.8 1.8.9-1.6 2.8-2.4 4.8-1.8 3.3 1 4.4 4.9 2.5 7.9C18.7 16.65 12 21 12 21z"/></svg>
           </button>
           <img class="logo" src="${logo}" onerror="this.onerror=null;this.src='${FALLBACK_LOGO}'" loading="lazy" alt="" />
-          <div class="s-name">${escapeHtml(s.name)}</div>
+          <div class="s-name" title="${escapeAttr(s.name)}">${escapeHtml(s.name)}</div>
           <div class="s-meta">${escapeHtml(s.country)}</div>
           <span class="s-genre">${escapeHtml(s.genre)}</span>
           ${isPlaying ? '<div class="playing-badge"><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>' : ''}
@@ -670,6 +674,7 @@ export default function Page() {
       npLogo.src = s.favicon || FALLBACK_LOGO;
       npLogo.onerror = () => { npLogo.onerror = null; npLogo.src = FALLBACK_LOGO; };
       npName.textContent = s.name;
+      npName.title = s.name;
 
       updateGlobeLocationCard(s);
 
@@ -756,13 +761,44 @@ export default function Page() {
       updatePlayIcon(!audioEl.paused);
     };
 
-    volumeSlider.value = state.volume;
-    audioEl.volume = state.volume / 100;
-    volumeSlider.addEventListener('input', () => {
-      state.volume = Number(volumeSlider.value);
+    let lastNonZeroVolume = state.volume > 0 ? state.volume : 70;
+
+    function updateVolumeUI(vol) {
+      state.volume = clampNum(vol, 0, 100, 70);
       audioEl.volume = state.volume / 100;
+      if (volumeSlider) volumeSlider.value = state.volume;
       localStorage.setItem('gr_volume', state.volume);
-    });
+      if (state.volume > 0) {
+        lastNonZeroVolume = state.volume;
+      }
+      if (volIcon) {
+        if (state.volume === 0) {
+          volIcon.innerHTML = '<path d="M11 5 6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>';
+        } else if (state.volume < 50) {
+          volIcon.innerHTML = '<path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>';
+        } else {
+          volIcon.innerHTML = '<path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/>';
+        }
+      }
+    }
+
+    if (volBtn) {
+      volBtn.addEventListener('click', () => {
+        if (state.volume > 0) {
+          updateVolumeUI(0);
+        } else {
+          updateVolumeUI(lastNonZeroVolume || 70);
+        }
+      });
+    }
+
+    if (volumeSlider) {
+      volumeSlider.value = state.volume;
+      volumeSlider.addEventListener('input', () => {
+        updateVolumeUI(Number(volumeSlider.value));
+      });
+    }
+    updateVolumeUI(state.volume);
 
     countryFilter.addEventListener('change', () => { state.filters.country = countryFilter.value; renderFacets(); applyFilters(); });
     genreFilter.addEventListener('change', () => { state.filters.genre = genreFilter.value; renderFacets(); applyFilters(); });
@@ -930,7 +966,7 @@ export default function Page() {
         <div className="brand"><span className="dot"></span>Global Radio <small>/ live</small></div>
 
         <div className="search-box">
-          <svg className="icon-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <svg className="icon-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></svg>
           <input id="searchInput" type="text" placeholder="Search stations, countries, genres…" autoComplete="off" />
           <span className="kbd-hint" id="kbdHint">⌘K</span>
         </div>
@@ -944,7 +980,7 @@ export default function Page() {
           </button>
           <div className="sleep-wrap">
             <button className="toggle-btn" id="sleepBtn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 3" /></svg>
               <span id="sleepLabel">Sleep</span>
             </button>
             <div id="sleepMenu">
@@ -962,7 +998,7 @@ export default function Page() {
         </div>
       </header>
 
-      <main className="layout">
+      <main className="layout" id="mainLayout">
         <section className="panel-left">
           <div className="panel-left-head">
             <div>
@@ -1021,13 +1057,17 @@ export default function Page() {
           <div className="np-name" id="npName">No station selected</div>
           <div className="np-sub"><span className="status-dot" id="npStatusDot"></span><span id="npSub">Pick a station to start</span></div>
         </div>
-        <button className="play-btn" id="playBtn" disabled>
-          <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        <button className="play-btn" id="playBtn" disabled title="Play or pause" aria-label="Play or pause">
+          <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
         </button>
         <div className="player-mid">
           <div className="vol-wrap">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
-            <input type="range" id="volumeSlider" min="0" max="100" defaultValue="70" />
+            <button className="vol-btn" id="volBtn" title="Mute/Unmute" aria-label="Mute or unmute volume">
+              <svg id="volIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 5 6 9H2v6h4l5 4V5z" /><path d="M15.5 8.5a5 5 0 0 1 0 7" /><path d="M19 5a10 10 0 0 1 0 14" /></svg>
+            </button>
+            <div className="vol-slider-wrap">
+              <input type="range" id="volumeSlider" min="0" max="100" defaultValue="70" aria-label="Volume slider" />
+            </div>
           </div>
         </div>
         <div className="player-right">
@@ -1041,7 +1081,7 @@ export default function Page() {
       <div className="cmd-overlay hidden" id="cmdOverlay">
         <div className="cmd-box">
           <div className="cmd-input-row">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></svg>
             <input id="cmdInput" type="text" placeholder="Jump to a station…" autoComplete="off" />
             <span className="cmd-esc">ESC</span>
           </div>
