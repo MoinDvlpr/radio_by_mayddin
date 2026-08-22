@@ -13,7 +13,7 @@ export default function Page() {
 
     const CONFIG = {
       mirrors: ['de1.api.radio-browser.info', 'de2.api.radio-browser.info', 'at1.api.radio-browser.info', 'nl1.api.radio-browser.info'],
-      topClickCount: 500,
+      topClickCount: 4000,
       maxRetries: 3,
       globeMaxPoints: 4000
     };
